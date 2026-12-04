@@ -1,6 +1,6 @@
-# tri-frontend
+# Triathlon App Frontend
 
-Interface mobile (React + Vite + TypeScript) du suivi d'entraînement triathlon. Parle à `tri-backend`.
+Interface mobile (React + Vite + TypeScript) du suivi d'entraînement triathlon. Parle à `triathlon-app-backend`.
 
 ## Démarrage
 
