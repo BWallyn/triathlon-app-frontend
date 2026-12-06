@@ -1,0 +1,95 @@
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
+const KEY = "tri_token";
+
+export const getToken = () => localStorage.getItem(KEY);
+export const setToken = (t: string) => localStorage.setItem(KEY, t);
+export const clearToken = () => localStorage.removeItem(KEY);
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${getToken() ?? ""}`);
+  if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(0, "API injoignable. Vérifie que le backend tourne et que VITE_API_URL est correct.");
+  }
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const j = await res.json();
+      detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
+    } catch {
+      /* corps non JSON */
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return res.status === 204 ? (undefined as T) : res.json();
+}
+
+export type Sport = "swim" | "bike" | "run" | "other";
+
+export interface Activity {
+  id: number;
+  start_time: string;
+  sport: Sport;
+  indoor: boolean;
+  duration_s: number;
+  distance_m: number | null;
+  avg_hr: number | null;
+  max_hr: number | null;
+  avg_power: number | null;
+  norm_power: number | null;
+  decoupling_pct: number | null;
+  decoupling_basis: string | null;
+  rpe: number | null;
+  notes: string | null;
+  load: number | null;
+  load_method: "tss_power" | "hr" | "missing";
+}
+
+export interface WeekRow {
+  week_start: string;
+  sports: Partial<Record<Sport, { seconds: number; meters: number }>>;
+  total_seconds: number;
+}
+
+export interface PmcPoint {
+  day: string;
+  load: number;
+  ctl: number;
+  atl: number;
+  tsb: number;
+  warmup: boolean;
+}
+
+export interface Pmc {
+  series: PmcPoint[];
+  skipped_activities: number;
+  missing: { hr: string[]; power: string[] };
+}
+
+export interface Settings {
+  hr_max: number | null;
+  hr_rest: number | null;
+  lthr: number | null;
+  trimp_b: number | null;
+  ftp_w: number | null;
+  missing: { hr: string[]; power: string[] };
+}
+
+export interface Wellness {
+  day: string;
+  resting_hr: number | null;
+  hrv_ms: number | null;
+  sleep_hours: number | null;
+  body_battery: number | null;
+  notes: string | null;
+}
