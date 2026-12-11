@@ -19,7 +19,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     res = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "API injoignable. Vérifie que le backend tourne et que VITE_API_URL est correct.");
+    throw new ApiError(0, "API unreachable. Check that the backend is running and that VITE_API_URL is correct.");
   }
   if (!res.ok) {
     let detail = res.statusText;
@@ -27,7 +27,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       const j = await res.json();
       detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
     } catch {
-      /* corps non JSON */
+      /* non-JSON body */
     }
     throw new ApiError(res.status, detail);
   }

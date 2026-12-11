@@ -27,16 +27,16 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
           notes: f.notes || null,
         }),
       });
-      setMsg({ ok: true, text: `Enregistré pour le ${dayLabel(day)}.` });
+      setMsg({ ok: true, text: `Saved for ${dayLabel(day)}.` });
       await reload();
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : "Erreur" });
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Error" });
     }
   };
 
   return (
     <>
-      <h1>Saisie du matin</h1>
+      <h1>Morning check-in</h1>
       <form className="panel section" onSubmit={save}>
         <label>
           Date
@@ -44,17 +44,17 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
         </label>
         <div className="row">
           <label>
-            FC repos (bpm)
+            Resting HR (bpm)
             <input inputMode="decimal" value={f.resting_hr} onChange={set("resting_hr")} />
           </label>
           <label>
-            VFC (ms)
+            HRV (ms)
             <input inputMode="decimal" value={f.hrv_ms} onChange={set("hrv_ms")} />
           </label>
         </div>
         <div className="row">
           <label>
-            Sommeil (h)
+            Sleep (h)
             <input inputMode="decimal" value={f.sleep_hours} onChange={set("sleep_hours")} />
           </label>
           <label>
@@ -63,33 +63,33 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
           </label>
         </div>
         <label>
-          Ressenti, douleurs, stress
+          How you feel, pain, stress
           <textarea value={f.notes} onChange={set("notes")} />
         </label>
         {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
-        <button type="submit">Enregistrer</button>
+        <button type="submit">Save</button>
       </form>
 
       <section className="section">
-        <h2>14 derniers jours</h2>
+        <h2>Last 14 days</h2>
         <ul className="list">
           {data?.map((w) => (
             <li key={w.day} className="session other num">
               <b>{dayLabel(w.day)}</b>
               <div className="session-meta">
                 {[
-                  w.resting_hr != null && `FC repos ${w.resting_hr}`,
-                  w.hrv_ms != null && `VFC ${w.hrv_ms}`,
-                  w.sleep_hours != null && `sommeil ${w.sleep_hours} h`,
+                  w.resting_hr != null && `resting HR ${w.resting_hr}`,
+                  w.hrv_ms != null && `HRV ${w.hrv_ms}`,
+                  w.sleep_hours != null && `sleep ${w.sleep_hours} h`,
                   w.body_battery != null && `BB ${w.body_battery}`,
                 ]
                   .filter(Boolean)
-                  .join(" · ") || "aucune valeur"}
+                  .join(" · ") || "no values"}
               </div>
             </li>
           ))}
         </ul>
-        {data?.length === 0 && <p className="muted">Aucune saisie.</p>}
+        {data?.length === 0 && <p className="muted">No entries.</p>}
       </section>
     </>
   );
