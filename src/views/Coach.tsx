@@ -16,7 +16,7 @@ export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => voi
       setText(r.text);
       setErr(null);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Erreur");
+      setErr(e instanceof Error ? e.message : "Error");
     } finally {
       setBusy(false);
     }
@@ -27,28 +27,28 @@ export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => voi
       await navigator.clipboard.writeText(text);
       setCopied(true);
     } catch {
-      setErr("Copie impossible : sélectionne le texte manuellement.");
+      setErr("Copy failed: select the text manually.");
     }
   };
 
   return (
     <>
-      <h1>Résumé pour le coach</h1>
+      <h1>Coach summary</h1>
       <p className="muted" style={{ marginTop: "0.5rem" }}>
-        Génère le résumé, copie-le, puis colle-le dans la conversation du projet Coach triathlon.
+        Generate the summary, copy it, then paste it into the Triathlon coach project conversation.
       </p>
       <div className="panel section">
         <div className="row">
           <label>
-            Fenêtre
+            Window
             <select value={days} onChange={(e) => setDays(e.target.value)}>
-              <option value="7">7 jours</option>
-              <option value="14">14 jours</option>
-              <option value="28">28 jours</option>
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="28">28 days</option>
             </select>
           </label>
           <button onClick={generate} disabled={busy} style={{ marginBottom: "0.85rem" }}>
-            {busy ? "Génération…" : "Générer"}
+            {busy ? "Generating…" : "Generate"}
           </button>
         </div>
         {err && <p className="error">{err}</p>}
@@ -59,7 +59,7 @@ export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => voi
             <pre className="summary">{text}</pre>
           </div>
           <button style={{ marginTop: "0.75rem", width: "100%" }} onClick={copy}>
-            {copied ? "Copié" : "Copier le résumé"}
+            {copied ? "Copied" : "Copy summary"}
           </button>
         </section>
       )}

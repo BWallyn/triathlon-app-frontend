@@ -5,11 +5,11 @@ import { useResource } from "../hooks";
 type Key = "hr_max" | "hr_rest" | "lthr" | "trimp_b" | "ftp_w";
 
 const FIELDS: { key: Key; label: string; hint: string }[] = [
-  { key: "hr_max", label: "FC max (bpm)", hint: "Issue d'un test ou de ta valeur max observée, pas d'une formule." },
-  { key: "hr_rest", label: "FC repos (bpm)", hint: "Ta FC de repos de référence." },
-  { key: "lthr", label: "FC au seuil (bpm)", hint: "Sert à normaliser la charge FC : 60 min au seuil = 100." },
-  { key: "trimp_b", label: "Coefficient TRIMP", hint: "Littérature : 1,92 (hommes) ou 1,67 (femmes). À toi de choisir." },
-  { key: "ftp_w", label: "FTP home trainer (W)", hint: "Mesurée avec le capteur du home trainer. Ne s'applique pas à la route (pas de capteur)." },
+  { key: "hr_max", label: "Max HR (bpm)", hint: "From a test or your highest observed value, not from a formula." },
+  { key: "hr_rest", label: "Resting HR (bpm)", hint: "Your reference resting heart rate." },
+  { key: "lthr", label: "Threshold HR (bpm)", hint: "Used to normalise HR load: 60 min at threshold = 100." },
+  { key: "trimp_b", label: "TRIMP coefficient", hint: "Literature values: 1.92 (men) or 1.67 (women). Your call." },
+  { key: "ftp_w", label: "Trainer FTP (W)", hint: "Measured with the trainer's sensor. Does not apply to road rides (no sensor)." },
 ];
 
 export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthorized: () => void; onLogout: () => void }) {
@@ -28,17 +28,17 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
     const body = Object.fromEntries(FIELDS.map((f) => [f.key, vals[f.key] === "" ? null : Number(vals[f.key].replace(",", "."))]));
     try {
       await api("/settings", { method: "PUT", body: JSON.stringify(body) });
-      setMsg({ ok: true, text: "Réglages enregistrés." });
+      setMsg({ ok: true, text: "Settings saved." });
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : "Erreur" });
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Error" });
     }
   };
 
   return (
     <>
-      <h1>Réglages</h1>
+      <h1>Settings</h1>
       <p className="muted" style={{ marginTop: "0.5rem" }}>
-        Aucune valeur par défaut : tant qu'un réglage manque, les charges qui en dépendent restent non calculables.
+        No default values: as long as a setting is missing, the loads that depend on it stay uncomputable.
       </p>
       <form className="panel section" onSubmit={save}>
         {FIELDS.map((f) => (
@@ -49,9 +49,9 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
           </label>
         ))}
         {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
-        <button type="submit">Enregistrer</button>
+        <button type="submit">Save</button>
       </form>
-      <button className="ghost section" onClick={onLogout}>Se déconnecter</button>
+      <button className="ghost section" onClick={onLogout}>Sign out</button>
     </>
   );
 }
