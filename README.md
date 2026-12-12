@@ -1,27 +1,27 @@
 # Triathlon App Frontend
 
-Interface mobile (React + Vite + TypeScript) du suivi d'entraînement triathlon. Parle à `triathlon-app-backend`.
+Mobile interface (React + Vite + TypeScript) for triathlon training tracking. Talks to `triathlon-app-backend`.
 
-## Démarrage
+## Getting started
 
 ```bash
 npm install
-cp .env.example .env     # VITE_API_URL = URL du backend
+cp .env.example .env     # VITE_API_URL = backend URL
 npm run dev
-npm run build            # vérifie les types puis génère dist/
+npm run build            # type-checks, then generates dist/
 ```
 
-À la première ouverture, saisis le jeton `API_TOKEN` du backend (stocké dans le navigateur du téléphone).
+On first launch, enter the backend's `API_TOKEN` (stored in the phone's browser).
 
-## Écrans
+## Screens
 
-- **Tableau** : temps de la semaine par discipline, volume sur 12 semaines, CTL/ATL/TSB (estimés).
-- **Séances** : import de `.FIT`, liste, RPE et notes par séance.
-- **Matin** : FC repos, VFC, sommeil, Body Battery, ressenti.
-- **Coach** : génère le résumé texte à coller dans la conversation du projet Coach triathlon.
-- **Réglages** : FC max / repos / seuil, coefficient TRIMP, FTP home trainer (aucune valeur par défaut).
+- **Dashboard**: this week's time by sport, 12-week volume, CTL/ATL/TSB (estimated), and health trends (sleep, HRV with 7-day average, resting HR, Body Battery).
+- **Sessions**: `.FIT` import, list, RPE and notes per session.
+- **Morning**: resting HR, HRV, sleep, Body Battery, how you feel.
+- **Coach**: generates the text summary to paste into the Triathlon coach project conversation.
+- **Settings**: max / resting / threshold HR, TRIMP coefficient, trainer FTP (no default values).
 
-## Déploiement
+## Deployment
 
-`dist/` est un site statique (Netlify, Cloudflare Pages, Vercel…). Définir `VITE_API_URL` au build et
-ajouter l'URL du site dans `CORS_ORIGINS` côté backend. Utiliser HTTPS.
+`dist/` is a static site (Netlify, Cloudflare Pages, Vercel…). Set `VITE_API_URL` at build time and
+add the site URL to `CORS_ORIGINS` on the backend. Use HTTPS.
