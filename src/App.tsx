@@ -2,8 +2,7 @@ import { useState } from "react";
 import { clearToken, getToken, setToken } from "./api";
 import Coach from "./views/Coach";
 import Dashboard from "./views/Dashboard";
-import Morning from "./views/Morning";
-import Sessions from "./views/Sessions";
+import Data from "./views/Data";
 import SettingsView from "./views/SettingsView";
 
 const ICONS: Record<string, JSX.Element> = {
@@ -15,13 +14,7 @@ const ICONS: Record<string, JSX.Element> = {
       <rect x="3" y="16" width="7" height="5" rx="2" />
     </>
   ),
-  sessions: <polyline points="3 12 7 12 10 4 14 20 17 12 21 12" />,
-  morning: (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </>
-  ),
+  data: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
   coach: <path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z" />,
   settings: (
     <>
@@ -35,12 +28,16 @@ const ICONS: Record<string, JSX.Element> = {
 
 const TABS = [
   { id: "dashboard", label: "Dashboard" },
-  { id: "sessions", label: "Sessions" },
-  { id: "morning", label: "Morning" },
+  { id: "data", label: "Add data" },
   { id: "coach", label: "Coach" },
-  { id: "settings", label: "Settings" },
 ] as const;
-type Tab = (typeof TABS)[number]["id"];
+type Tab = (typeof TABS)[number]["id"] | "settings";
+
+const Icon = ({ id }: { id: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[id]}
+  </svg>
+);
 
 function Login({ onDone }: { onDone: () => void }) {
   const [value, setValue] = useState("");
@@ -78,21 +75,28 @@ export default function App() {
     <>
       <header className="topbar">
         <span className="brand">Tri Coach</span>
-        <span className="date">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span>
+        <span className="actions">
+          <span className="date">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span>
+          <button
+            className="icon-btn"
+            aria-label="Settings"
+            aria-current={tab === "settings" ? "page" : undefined}
+            onClick={() => setTab("settings")}
+          >
+            <Icon id="settings" />
+          </button>
+        </span>
       </header>
       <main className="shell">
         {tab === "dashboard" && <Dashboard onUnauthorized={logout} goSettings={() => setTab("settings")} />}
-        {tab === "sessions" && <Sessions onUnauthorized={logout} />}
-        {tab === "morning" && <Morning onUnauthorized={logout} />}
+        {tab === "data" && <Data onUnauthorized={logout} />}
         {tab === "coach" && <Coach onUnauthorized={logout} />}
         {tab === "settings" && <SettingsView onUnauthorized={logout} onLogout={logout} />}
       </main>
       <nav className="tabs" aria-label="Main navigation">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {ICONS[t.id]}
-            </svg>
+            <Icon id={t.id} />
             {t.label}
           </button>
         ))}

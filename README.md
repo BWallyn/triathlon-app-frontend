@@ -15,11 +15,10 @@ On first launch, enter the backend's `API_TOKEN` (stored in the phone's browser)
 
 ## Screens
 
-- **Dashboard**: this week's time by sport, 12-week volume, CTL/ATL/TSB (estimated), and health trends (sleep, HRV with 7-day average, resting HR, Body Battery).
-- **Sessions**: `.FIT` import, list, RPE and notes per session.
-- **Morning**: resting HR, HRV, sleep, Body Battery, how you feel.
+- **Dashboard**: this week's time by sport, daily load, recovery tiles and charts (HRV, resting HR, sleep, Body Battery with 7-day mean and 30-day baseline), CTL/ATL/TSB (estimated), and 12-week volume.
+- **Add data**: `.FIT` import with the session list (RPE and notes), and the morning check-in (resting HR, HRV, sleep, Body Battery, how you feel).
 - **Coach**: generates the text summary to paste into the Triathlon coach project conversation.
-- **Settings**: max / resting / threshold HR, TRIMP coefficient, trainer FTP (no default values).
+- **Settings** (gear icon, top right): max / resting / threshold HR, TRIMP coefficient, trainer FTP (no default values).
 
 ## Deployment
 
