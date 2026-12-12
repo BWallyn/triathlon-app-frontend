@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import Seg from "../components/Seg";
 import type { Pmc, Sport, WeekRow, Wellness } from "../api";
 import { SPORT_LABEL, hm, shortDate, todayIso } from "../format";
 import { addDays, buildHealth, summarize, type HealthPoint, type Metric } from "../health";
@@ -40,28 +41,17 @@ interface MetricConfig {
   bars?: boolean;
   domain: Domain;
   note: string;
+  color: string;
 }
 
 const METRICS: MetricConfig[] = [
-  { key: "hrv_ms", title: "HRV", unit: "ms", digits: 0, domain: ["dataMin - 5", "dataMax + 5"], note: "Dots are daily readings. The line is the 7-day mean." },
-  { key: "resting_hr", title: "Resting heart rate", unit: "bpm", digits: 0, domain: ["dataMin - 3", "dataMax + 3"], note: "Dots are daily readings. The line is the 7-day mean." },
-  { key: "sleep_hours", title: "Sleep", unit: "h", digits: 1, bars: true, domain: [0, "dataMax + 1"], note: "Bars are hours slept. The line is the 7-day mean." },
-  { key: "body_battery", title: "Body Battery", unit: "", digits: 0, domain: [0, 100], note: "Dots are daily readings. The line is the 7-day mean." },
+  { key: "hrv_ms", title: "HRV", unit: "ms", digits: 0, domain: ["dataMin - 5", "dataMax + 5"], note: "Dots are daily readings. The line is the 7-day mean.", color: "var(--teal)" },
+  { key: "resting_hr", title: "Resting heart rate", unit: "bpm", digits: 0, domain: ["dataMin - 3", "dataMax + 3"], note: "Dots are daily readings. The line is the 7-day mean.", color: "var(--red)" },
+  { key: "sleep_hours", title: "Sleep", unit: "h", digits: 1, bars: true, domain: [0, "dataMax + 1"], note: "Bars are hours slept. The line is the 7-day mean.", color: "var(--blue)" },
+  { key: "body_battery", title: "Body Battery", unit: "", digits: 0, domain: [0, 100], note: "Dots are daily readings. The line is the 7-day mean.", color: "var(--lime)" },
 ];
 
 const fmt = (m: MetricConfig, v: number) => (m.key === "sleep_hours" ? hm(v * 3600) : v.toFixed(m.digits));
-
-function Seg<T extends number>({ value, options, onChange, label }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; label: string }) {
-  return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.v} aria-pressed={value === o.v} onClick={() => onChange(o.v)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function Spark({ data, m }: { data: HealthPoint[]; m: MetricConfig }) {
   const hasData = data.some((d) => d[m.key] != null);
@@ -72,12 +62,12 @@ function Spark({ data, m }: { data: HealthPoint[]; m: MetricConfig }) {
         {m.bars ? (
           <BarChart data={data} margin={{ top: 2, bottom: 0, left: 0, right: 0 }}>
             <YAxis hide domain={[0, "dataMax + 1"]} />
-            <Bar dataKey={m.key} fill="var(--accent)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey={m.key} fill={m.color} radius={[3, 3, 0, 0]} isAnimationActive={false} />
           </BarChart>
         ) : (
           <LineChart data={data} margin={{ top: 4, bottom: 4, left: 2, right: 2 }}>
             <YAxis hide domain={m.domain} />
-            <Line dataKey={`${m.key}_7`} stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+            <Line dataKey={`${m.key}_7`} stroke={m.color} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
           </LineChart>
         )}
       </ResponsiveContainer>
@@ -99,11 +89,11 @@ function TrendChart({ data, m, baseline }: { data: HealthPoint[]; m: MetricConfi
         />
         {baseline != null && <ReferenceLine y={baseline} stroke="var(--muted)" strokeDasharray="4 4" />}
         {m.bars ? (
-          <Bar dataKey={m.key} fill="var(--accent)" fillOpacity={0.35} radius={[5, 5, 0, 0]} maxBarSize={16} isAnimationActive={false} />
+          <Bar dataKey={m.key} fill={m.color} fillOpacity={0.45} radius={[5, 5, 0, 0]} maxBarSize={16} isAnimationActive={false} />
         ) : (
-          <Line dataKey={m.key} stroke="none" dot={{ r: 3, fill: "var(--accent)", stroke: "none" }} activeDot={{ r: 5 }} isAnimationActive={false} />
+          <Line dataKey={m.key} stroke="none" dot={{ r: 3, fill: m.color, stroke: "none" }} activeDot={{ r: 5 }} isAnimationActive={false} />
         )}
-        <Line dataKey={`${m.key}_7`} stroke={m.bars ? "var(--accent)" : "var(--ink)"} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+        <Line dataKey={`${m.key}_7`} stroke={m.bars ? m.color : "var(--ink)"} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
       </ComposedChart>
     </ResponsiveContainer>
   );

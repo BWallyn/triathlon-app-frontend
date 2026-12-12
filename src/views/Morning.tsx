@@ -36,8 +36,8 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
 
   return (
     <>
-      <h1>Morning check-in</h1>
       <form className="panel section" onSubmit={save}>
+        <h2 style={{ marginBottom: "0.8rem" }}>Morning check-in</h2>
         <label>
           Date
           <input type="date" value={day} max={todayIso()} onChange={(e) => setDay(e.target.value)} required />

@@ -108,7 +108,6 @@ export default function Sessions({ onUnauthorized }: { onUnauthorized: () => voi
 
   return (
     <>
-      <h1>Sessions</h1>
       <div className="panel section">
         <h2>Import .FIT files</h2>
         <p className="muted">Export the original from Garmin Connect (activity menu → Export Original). Duplicates are ignored.</p>
@@ -122,6 +121,7 @@ export default function Sessions({ onUnauthorized }: { onUnauthorized: () => voi
       </div>
 
       <section className="section">
+        <h2>Recent sessions</h2>
         {error && <p className="error">{error}</p>}
         {data && data.length === 0 && <p className="muted">No sessions imported.</p>}
         <ul className="list">
