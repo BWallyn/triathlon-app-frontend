@@ -1,6 +1,7 @@
 # Triathlon App Frontend
 
-Mobile interface (React + Vite + TypeScript) for triathlon training tracking. Talks to `triathlon-app-backend`.
+Mobile and desktop interface (React + Vite + TypeScript) for triathlon training tracking, in a Glass theme
+(photo background, translucent blurred cards, one accent). Talks to `triathlon-app-backend`.
 
 ## Getting started
 
@@ -15,10 +16,26 @@ On first launch, enter the backend's `API_TOKEN` (stored in the phone's browser)
 
 ## Screens
 
-- **Dashboard**: this week's time by sport, daily load, recovery tiles and charts (HRV, resting HR, sleep, Body Battery with 7-day mean and 30-day baseline), CTL/ATL/TSB (estimated), and 12-week volume.
-- **Add data**: `.FIT` import with the session list (RPE and notes), and the morning check-in (resting HR, HRV, sleep, Body Battery, how you feel).
-- **Coach**: generates the text summary to paste into the Triathlon coach project conversation.
-- **Settings** (gear icon, top right): max / resting / threshold HR, TRIMP coefficient, trainer FTP (no default values).
+A slim icon rail on the left (bottom tab bar on phones). Real data only: a card with no data behind it is
+left out, and every card footer names its source.
+
+- **Today**: readiness (empty for now, to be defined), this week's volume by day, race countdown, last workout,
+  a daily checklist (items and ticks saved in this browser), and the morning check-in (resting HR, HRV, sleep, Body Battery, how you feel).
+- **Health**: HRV, resting HR, sleep (hours only) and Body Battery with 7-day mean and 30-day baseline, plus recent notes.
+- **Workouts**: last 14 days of sessions, load and fitness (CTL/ATL/TSB, estimated), split by sport, 12-week volume,
+  `.FIT` import and RPE / notes per session.
+- **Nutrition**: placeholder, to be defined.
+- **Race plan**: races and phases on a timeline (stored in the backend), plus this week's completed sessions.
+- **Coach's memory**: a 3D cloud of your sessions, notes, races and phases.
+- **Coach summary**: generates the text summary to paste into the Triathlon coach project conversation.
+- **Settings**: max / resting / threshold HR, TRIMP coefficient, trainer FTP (no default values).
+
+Garmin-derived data is labelled "Garmin"; anything built partly from it says "Derived in part from Garmin device data".
+
+## Theme
+
+`src/theme.ts` holds the background photo (credit shown at the bottom of each screen), the initials badge and the
+source labels. The accent is `#6B93FF`. To change the photo, replace `PHOTO.url` with a direct image URL or a file in `public/`.
 
 ## Deployment
 

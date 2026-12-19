@@ -27,6 +27,16 @@ export const todayIso = () => {
   return d.toISOString().slice(0, 10);
 };
 
+const DAY_MS = 86_400_000;
+const utc = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+
+/** Whole days from `from` to `iso` (both YYYY-MM-DD); negative when `iso` is in the past. */
+export const daysUntil = (iso: string, from: string) => Math.round((utc(iso) - utc(from)) / DAY_MS);
+
+/** Monday (YYYY-MM-DD) of the week containing `iso`. */
+export const mondayOf = (iso: string) =>
+  new Date(utc(iso) - ((new Date(utc(iso)).getUTCDay() + 6) % 7) * DAY_MS).toISOString().slice(0, 10);
+
 export const MISSING_LABEL: Record<string, string> = {
   hr_max: "Max HR",
   hr_rest: "Resting HR",
