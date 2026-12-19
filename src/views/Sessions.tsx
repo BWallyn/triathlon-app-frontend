@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { ApiError, api, type Activity } from "../api";
+import Card from "../components/Card";
 import { SPORT_LABEL, dayLabel, hm, km } from "../format";
-import { useResource } from "../hooks";
+import { DERIVED, GARMIN } from "../theme";
 
 const METHOD: Record<Activity["load_method"], string> = {
   tss_power: "power TSS",
@@ -75,8 +76,8 @@ function SessionRow({ a, onSaved }: { a: Activity; onSaved: () => void }) {
   );
 }
 
-export default function Sessions({ onUnauthorized }: { onUnauthorized: () => void }) {
-  const { data, error, reload } = useResource<Activity[]>("/activities?limit=60", onUnauthorized);
+/** .FIT import card. */
+export function ImportCard({ reload, onUnauthorized }: { reload: () => Promise<void>; onUnauthorized: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<string[]>([]);
@@ -107,29 +108,53 @@ export default function Sessions({ onUnauthorized }: { onUnauthorized: () => voi
   };
 
   return (
-    <>
-      <div className="panel section">
-        <h2>Import .FIT files</h2>
-        <p className="muted">Export the original from Garmin Connect (activity menu → Export Original). Duplicates are ignored.</p>
-        <input ref={input} type="file" accept=".fit" multiple hidden onChange={(e) => upload(e.target.files)} />
-        <button onClick={() => input.current?.click()} disabled={busy}>
-          {busy ? "Importing…" : "Choose files"}
-        </button>
-        {report.map((r) => (
-          <p key={r} className="muted num" style={{ marginTop: "0.5rem" }}>{r}</p>
-        ))}
-      </div>
+    <Card title="Import .FIT files" cols={2} tag="Garmin Connect" source={GARMIN}>
+      <p className="muted">Export the original from Garmin Connect (activity menu → Export Original). Duplicates are ignored.</p>
+      <input ref={input} type="file" accept=".fit" multiple hidden onChange={(e) => upload(e.target.files)} />
+      <button onClick={() => input.current?.click()} disabled={busy}>
+        {busy ? "Importing…" : "Choose files"}
+      </button>
+      {report.map((r) => (
+        <p key={r} className="muted num" style={{ marginTop: "0.5rem" }}>{r}</p>
+      ))}
+    </Card>
+  );
+}
 
-      <section className="section">
-        <h2>Recent sessions</h2>
-        {error && <p className="error">{error}</p>}
-        {data && data.length === 0 && <p className="muted">No sessions imported.</p>}
-        <ul className="list">
-          {data?.map((a) => (
-            <SessionRow key={a.id} a={a} onSaved={reload} />
-          ))}
-        </ul>
-      </section>
-    </>
+/** Sessions of the last 14 days (RPE and notes editable); older loaded sessions behind a toggle. */
+export function SessionList({
+  data,
+  error,
+  reload,
+  recent,
+}: {
+  data: Activity[] | null;
+  error: string | null;
+  reload: () => void;
+  recent: Activity[];
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? (data ?? []) : recent;
+  const older = (data?.length ?? 0) - recent.length;
+  return (
+    <Card
+      title="Sessions"
+      cols={2}
+      tag={all ? "All loaded" : "Last 14 days"}
+      source={`${GARMIN} · ${DERIVED}`}
+    >
+      {error && <p className="error">{error}</p>}
+      {data && shown.length === 0 && <p className="muted">No sessions {all ? "imported" : "in the last 14 days"}.</p>}
+      <ul className="list">
+        {shown.map((a) => (
+          <SessionRow key={a.id} a={a} onSaved={reload} />
+        ))}
+      </ul>
+      {(older > 0 || all) && (
+        <button className="ghost" style={{ marginTop: "0.75rem" }} onClick={() => setAll(!all)}>
+          {all ? "Show last 14 days only" : `Show ${older} older`}
+        </button>
+      )}
+    </Card>
   );
 }

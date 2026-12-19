@@ -93,3 +93,19 @@ export interface Wellness {
   body_battery: number | null;
   notes: string | null;
 }
+
+export interface Race {
+  id: number;
+  name: string;
+  race_date: string; // YYYY-MM-DD
+  distance: string | null;
+  notes: string | null;
+}
+
+export interface Phase {
+  id: number;
+  name: string;
+  start_day: string; // YYYY-MM-DD
+  end_day: string;
+  notes: string | null;
+}

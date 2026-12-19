@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { api, type Wellness } from "../api";
+import Card from "../components/Card";
 import { dayLabel, todayIso } from "../format";
 import { useResource } from "../hooks";
+import { MANUAL } from "../theme";
 
 const num = (v: string) => (v === "" ? null : Number(v.replace(",", ".")));
 
+/** Morning check-in: returns two cards (form + last 14 days) to be placed in a screen grid. */
 export default function Morning({ onUnauthorized }: { onUnauthorized: () => void }) {
   const { data, reload } = useResource<Wellness[]>("/wellness?days=14", onUnauthorized);
   const [day, setDay] = useState(todayIso());
@@ -36,42 +39,42 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
 
   return (
     <>
-      <form className="panel section" onSubmit={save}>
-        <h2 style={{ marginBottom: "0.8rem" }}>Morning check-in</h2>
-        <label>
-          Date
-          <input type="date" value={day} max={todayIso()} onChange={(e) => setDay(e.target.value)} required />
-        </label>
-        <div className="row">
+      <Card title="Morning check-in" cols={2} tag="Log" source={MANUAL}>
+        <form onSubmit={save}>
           <label>
-            Resting HR (bpm)
-            <input inputMode="decimal" value={f.resting_hr} onChange={set("resting_hr")} />
+            Date
+            <input type="date" value={day} max={todayIso()} onChange={(e) => setDay(e.target.value)} required />
           </label>
+          <div className="row">
+            <label>
+              Resting HR (bpm)
+              <input inputMode="decimal" value={f.resting_hr} onChange={set("resting_hr")} />
+            </label>
+            <label>
+              HRV (ms)
+              <input inputMode="decimal" value={f.hrv_ms} onChange={set("hrv_ms")} />
+            </label>
+          </div>
+          <div className="row">
+            <label>
+              Sleep (h)
+              <input inputMode="decimal" value={f.sleep_hours} onChange={set("sleep_hours")} />
+            </label>
+            <label>
+              Body Battery
+              <input inputMode="numeric" value={f.body_battery} onChange={set("body_battery")} />
+            </label>
+          </div>
           <label>
-            HRV (ms)
-            <input inputMode="decimal" value={f.hrv_ms} onChange={set("hrv_ms")} />
+            How you feel, pain, stress
+            <textarea value={f.notes} onChange={set("notes")} />
           </label>
-        </div>
-        <div className="row">
-          <label>
-            Sleep (h)
-            <input inputMode="decimal" value={f.sleep_hours} onChange={set("sleep_hours")} />
-          </label>
-          <label>
-            Body Battery
-            <input inputMode="numeric" value={f.body_battery} onChange={set("body_battery")} />
-          </label>
-        </div>
-        <label>
-          How you feel, pain, stress
-          <textarea value={f.notes} onChange={set("notes")} />
-        </label>
-        {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
-        <button type="submit">Save</button>
-      </form>
+          {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
+          <button type="submit">Save</button>
+        </form>
+      </Card>
 
-      <section className="section">
-        <h2>Last 14 days</h2>
+      <Card title="Last 14 days" cols={2} tag={data ? `${data.length} entries` : undefined} source={MANUAL}>
         <ul className="list">
           {data?.map((w) => (
             <li key={w.day} className="session other num">
@@ -90,7 +93,7 @@ export default function Morning({ onUnauthorized }: { onUnauthorized: () => void
           ))}
         </ul>
         {data?.length === 0 && <p className="muted">No entries.</p>}
-      </section>
+      </Card>
     </>
   );
 }

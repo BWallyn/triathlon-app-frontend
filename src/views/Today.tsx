@@ -1,0 +1,158 @@
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { Activity, Race, Sport, WeekRow } from "../api";
+import Big from "../components/Big";
+import Card from "../components/Card";
+import { CURSOR_BAR, GRID, SPORT_FILL, TICK } from "../components/chart";
+import ChartTip from "../components/ChartTip";
+import Checklist from "../components/Checklist";
+import Head from "../components/Head";
+import { SPORT_LABEL, dayLabel, daysUntil, hm, km, mondayOf, shortDate, todayIso } from "../format";
+import { addDays } from "../health";
+import { useResource } from "../hooks";
+import { useReducedMotion } from "../motion";
+import { DERIVED, GARMIN } from "../theme";
+import Morning from "./Morning";
+
+const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
+
+interface DayRow {
+  day: string;
+  swim: number;
+  bike: number;
+  run: number;
+  other: number;
+}
+
+const weekday = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+const inDays = (n: number) => (n === 0 ? "today" : n === 1 ? "in 1 day" : `in ${n} days`);
+
+export default function Today({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const reduced = useReducedMotion();
+  const weekly = useResource<WeekRow[]>("/metrics/weekly?weeks=2", onUnauthorized);
+  const acts = useResource<Activity[]>("/activities?limit=200", onUnauthorized);
+  const races = useResource<Race[]>("/plan/races", onUnauthorized);
+
+  const today = todayIso();
+  const weeks = weekly.data ?? [];
+  const current = weeks[weeks.length - 1];
+  const previous = weeks.length > 1 ? weeks[weeks.length - 2] : undefined;
+  const total = current?.total_seconds ?? 0;
+  const delta = current && previous ? total - previous.total_seconds : null;
+  const monday = current?.week_start ?? mondayOf(today);
+
+  const list = acts.data ?? [];
+  const last = list[0];
+  const next = (races.data ?? []).find((r) => r.race_date >= today);
+  const nDays = next ? daysUntil(next.race_date, today) : null;
+
+  const rows: DayRow[] = Array.from({ length: 7 }, (_, i) => ({ day: addDays(monday, i), swim: 0, bike: 0, run: 0, other: 0 }));
+  for (const a of list) {
+    const r = rows.find((x) => x.day === a.start_time.slice(0, 10));
+    if (r) r[a.sport] += a.duration_s / 3600;
+  }
+  const sessionsThisWeek = list.filter((a) => a.start_time.slice(0, 10) >= monday).length;
+
+  const errors = [weekly.error, acts.error, races.error].filter((e): e is string => !!e);
+
+  return (
+    <>
+      <Head
+        first={total > 0 ? `${hm(total)} trained this week.` : "No training logged this week yet."}
+        second={next ? `${next.name} is ${inDays(nDays ?? 0)}.` : "No race scheduled."}
+        facts={[
+          sessionsThisWeek > 0 && `${sessionsThisWeek} session${sessionsThisWeek > 1 ? "s" : ""} this week`,
+          last && `Last session ${dayLabel(last.start_time)}`,
+          next && `Next race ${shortDate(next.race_date)}`,
+        ]}
+      />
+      {errors.map((e) => (
+        <p key={e} className="error">{e}</p>
+      ))}
+
+      <div className="grid">
+        <Card title="Readiness" tag="Not defined yet" source="Definition pending">
+          <div className="big num">—</div>
+          <p className="muted">The readiness score will be defined later.</p>
+        </Card>
+
+        <Card
+          title="This week"
+          cols={2}
+          tag={delta != null ? `${delta >= 0 ? "+" : "−"}${hm(Math.abs(delta))} vs last week` : undefined}
+          source={GARMIN}
+        >
+          <Big value={total} format={hm} />
+          <ResponsiveContainer width="100%" height={150}>
+            <BarChart data={rows} margin={{ left: -24, right: 4, top: 6 }}>
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="day" tickFormatter={weekday} tick={TICK} tickLine={false} axisLine={false} />
+              <YAxis tick={TICK} tickLine={false} axisLine={false} unit=" h" allowDecimals={false} />
+              <Tooltip
+                cursor={CURSOR_BAR}
+                content={<ChartTip fmt={(k, v) => [SPORT_LABEL[k as Sport], hm(v * 3600)]} />}
+              />
+              {SPORTS.map((s) => (
+                <Bar key={s} dataKey={s} stackId="w" fill={SPORT_FILL[s]} isAnimationActive={!reduced} />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+
+        <Card
+          title="Race countdown"
+          tag={next ? (next.distance ?? "Next race") : undefined}
+          source="Race plan"
+        >
+          {next ? (
+            <>
+              <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
+              <p className="line"><b>{next.name}</b></p>
+              <p className="muted">{shortDate(next.race_date)}</p>
+            </>
+          ) : (
+            <>
+              <div className="big num">—</div>
+              <p className="muted">No upcoming race. Add one in Race plan.</p>
+            </>
+          )}
+        </Card>
+
+        <Card
+          title="Last workout"
+          cols={2}
+          tag={last ? SPORT_LABEL[last.sport] : undefined}
+          source={last && last.load != null ? `${GARMIN} · ${DERIVED}` : GARMIN}
+        >
+          {last ? (
+            <>
+              <Big value={last.duration_s} format={hm} />
+              <p className="line">
+                {SPORT_LABEL[last.sport]}
+                {last.indoor ? " · indoor" : ""} · {dayLabel(last.start_time)}
+              </p>
+              <p className="muted num">
+                {[
+                  km(last.distance_m),
+                  last.avg_hr ? `HR ${Math.round(last.avg_hr)}` : null,
+                  last.avg_power ? `${Math.round(last.avg_power)} W` : null,
+                  last.load != null ? `estimated load ${last.load}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "No details"}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="big num">—</div>
+              <p className="muted">No session imported yet. Import .FIT files in Workouts.</p>
+            </>
+          )}
+        </Card>
+
+        <Checklist day={today} />
+        <Morning onUnauthorized={onUnauthorized} />
+      </div>
+    </>
+  );
+}

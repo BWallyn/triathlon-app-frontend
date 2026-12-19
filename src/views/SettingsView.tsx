@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Settings } from "../api";
+import Card from "../components/Card";
+import Head from "../components/Head";
 import { useResource } from "../hooks";
 
 type Key = "hr_max" | "hr_rest" | "lthr" | "trimp_b" | "ftp_w";
@@ -34,24 +36,34 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
     }
   };
 
+  const missing = (data?.missing.hr.length ?? 0) + (data?.missing.power.length ?? 0);
+
   return (
     <>
-      <h1>Settings</h1>
-      <p className="muted" style={{ marginTop: "0.5rem" }}>
-        No default values: as long as a setting is missing, the loads that depend on it stay uncomputable.
-      </p>
-      <form className="panel section" onSubmit={save}>
-        {FIELDS.map((f) => (
-          <label key={f.key}>
-            {f.label}
-            <input inputMode="decimal" value={vals[f.key]} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} />
-            <span className="hint">{f.hint}</span>
-          </label>
-        ))}
-        {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
-        <button type="submit">Save</button>
-      </form>
-      <button className="ghost section" onClick={onLogout}>Sign out</button>
+      <Head
+        first="Settings."
+        second="No default values."
+        facts={[missing > 0 ? `${missing} setting${missing > 1 ? "s" : ""} missing` : data && "All settings filled in", "Loads that depend on a missing setting stay uncomputable"]}
+      />
+      <div className="grid">
+        <Card title="Athlete settings" cols={2} tag={missing > 0 ? "Incomplete" : undefined} tone={missing > 0 ? "warn" : undefined} source="Tri Coach API">
+          <form onSubmit={save}>
+            {FIELDS.map((f) => (
+              <label key={f.key}>
+                {f.label}
+                <input inputMode="decimal" value={vals[f.key]} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} />
+                <span className="hint">{f.hint}</span>
+              </label>
+            ))}
+            {msg && <p className={msg.ok ? "muted" : "error"}>{msg.text}</p>}
+            <button type="submit">Save</button>
+          </form>
+        </Card>
+        <Card title="Account" cols={2} source="This browser">
+          <p className="muted">The access token is stored in this browser.</p>
+          <button className="ghost" onClick={onLogout}>Sign out</button>
+        </Card>
+      </div>
     </>
   );
 }
