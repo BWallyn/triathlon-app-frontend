@@ -1,12 +1,12 @@
 /**
  * Glass theme constants.
- * Photo: Sebastien LE DEROUT on Unsplash (Unsplash License), Deauville beach.
+ * Photo: Algifoods on Unsplash (Unsplash License).
  * To swap it, replace `url` (a direct image URL, or a file in /public such as "/bg.jpg").
  */
 export const PHOTO = {
-  url: "https://images.unsplash.com/photo-1760386019783-17e0536a2a10?fm=jpg&q=80&w=2400&auto=format&fit=crop&ixlib=rb-4.1.0",
-  author: "Sebastien LE DEROUT",
-  page: "https://unsplash.com/photos/No3sBPoJGmo",
+  url: "https://images.unsplash.com/photo-1627156399021-721b0f720f8d?fm=jpg&q=85&w=2400&auto=format&fit=crop&ixlib=rb-4.1.0",
+  author: "Algifoods",
+  page: "https://unsplash.com/photos/vmdJ6n8PIa8",
 };
 
 export const INITIALS = "BW";
