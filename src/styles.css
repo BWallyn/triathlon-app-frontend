@@ -273,3 +273,8 @@ body:has(.login) { padding-left: 0; }
 .kv { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 12.5px; }
 .kv li { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--muted); }
 .kv li .num { color: #fff; font-weight: 600; white-space: nowrap; }
+
+.readiness { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.readiness .ring { flex: none; }
+.readiness .kv { flex: 1; min-width: 200px; margin: 0; }
+.flags { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 12.5px; color: var(--muted); }
