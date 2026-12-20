@@ -43,7 +43,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
 
   const list = acts.data ?? [];
   const last = list[0];
-  const next = (races.data ?? []).find((r) => r.race_date >= today);
+  const next = (races.data ?? []).find((r) => r.is_main && r.race_date >= today);  // Main race
   const nDays = next ? daysUntil(next.race_date, today) : null;
 
   const rows: DayRow[] = Array.from({ length: 7 }, (_, i) => ({ day: addDays(monday, i), swim: 0, bike: 0, run: 0, other: 0 }));

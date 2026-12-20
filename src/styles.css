@@ -217,6 +217,8 @@ pre.summary { white-space: pre-wrap; word-break: break-word; font-family: ui-mon
 .tl { position: relative; padding-top: 4px; }
 .tl-races { position: relative; height: 34px; }
 .tl-race { position: absolute; top: 0; transform: translateX(-2px); }
+.tl-flag.sec { background: rgba(255, 255, 255, 0.22); color: #fff; border: 1px solid var(--line); font-weight: 600; }
+.tl-line.sec { border-left: 1px dashed rgba(255, 255, 255, 0.5); }
 .tl-flag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #fff; color: #161616; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .tl-track { position: relative; margin-top: 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .tl-grid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(255, 255, 255, 0.14); }

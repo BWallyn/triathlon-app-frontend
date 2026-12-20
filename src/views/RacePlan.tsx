@@ -49,9 +49,17 @@ function Timeline({ races, phases, today }: { races: Race[]; phases: Phase[]; to
             key={r.id}
             className="tl-race"
             style={{ left: `${pct(r.race_date)}%` }}
-            text={<><b>{r.name}</b><div><span>{shortDate(r.race_date)}</span><span>{r.distance ?? ""}</span></div></>}
+            text={
+              <>
+                <b>{r.name}</b>
+                <div>
+                  <span>{shortDate(r.race_date)}</span>
+                  <span>{r.is_main ? "Main race" : (r.distance ?? "")}</span>
+                </div>
+              </>
+            }
           >
-            <span className="tl-flag">{r.name}</span>
+            <span className={`tl-flag${r.is_main ? "" : " sec"}`}>{r.name}</span>
           </HoverTip>
         ))}
       </div>
@@ -72,7 +80,7 @@ function Timeline({ races, phases, today }: { races: Race[]; phases: Phase[]; to
           </HoverTip>
         ))}
         {races.map((r) => (
-          <span key={r.id} className="tl-line" style={{ left: `${pct(r.race_date)}%` }} />
+          <span key={r.id} className={`tl-line${r.is_main ? "" : " sec"}`} style={{ left: `${pct(r.race_date)}%` }} />
         ))}
         <span className="tl-today" style={{ left: `${pct(today)}%` }}><em>Today</em></span>
       </div>
@@ -84,15 +92,16 @@ export default function RacePlan({ onUnauthorized }: { onUnauthorized: () => voi
   const races = useResource<Race[]>("/plan/races", onUnauthorized);
   const phases = useResource<Phase[]>("/plan/phases", onUnauthorized);
   const acts = useResource<Activity[]>("/activities?limit=200", onUnauthorized);
-  const [rf, setRf] = useState({ name: "", race_date: "", distance: "" });
+  const [rf, setRf] = useState({ name: "", race_date: "", distance: "", is_main: false });
   const [pf, setPf] = useState({ name: "", start_day: "", end_day: "" });
   const [msg, setMsg] = useState<string | null>(null);
 
   const today = todayIso();
   const rs = races.data ?? [];
   const ps = phases.data ?? [];
-  const next = rs.find((r) => r.race_date >= today);
-  const nDays = next ? daysUntil(next.race_date, today) : null;
+  const main = rs.find((r) => r.is_main);
+  const nDays = main ? daysUntil(main.race_date, today) : null;
+  const sortedRaces = [...rs].sort((a, b) => Number(b.is_main) - Number(a.is_main)); // main race first
   const current = ps.find((p) => p.start_day <= today && today <= p.end_day);
   const monday = mondayOf(today);
   const week = (acts.data ?? []).filter((a) => a.start_time.slice(0, 10) >= monday).sort((a, b) => (a.start_time < b.start_time ? -1 : 1));
@@ -110,9 +119,18 @@ export default function RacePlan({ onUnauthorized }: { onUnauthorized: () => voi
   const addRace = (e: React.FormEvent) => {
     e.preventDefault();
     void run(
-      () => api("/plan/races", { method: "POST", body: JSON.stringify({ name: rf.name.trim(), race_date: rf.race_date, distance: rf.distance.trim() || null }) }),
+      () =>
+        api("/plan/races", {
+          method: "POST",
+          body: JSON.stringify({
+            name: rf.name.trim(),
+            race_date: rf.race_date,
+            distance: rf.distance.trim() || null,
+            is_main: rf.is_main,
+          }),
+        }),
       async () => {
-        setRf({ name: "", race_date: "", distance: "" });
+        setRf({ name: "", race_date: "", distance: "", is_main: false });
         await races.reload();
       },
     );
@@ -133,12 +151,18 @@ export default function RacePlan({ onUnauthorized }: { onUnauthorized: () => voi
   return (
     <>
       <Head
-        first={next ? `Next race: ${next.name}.` : "No race in the plan yet."}
-        second={next ? `${nDays} day${nDays === 1 ? "" : "s"} to go.` : "Add one below."}
+        first={main ? `Main race: ${main.name}.` : "No main race set."}
+        second={
+          main && nDays != null
+            ? nDays >= 0
+              ? `${nDays} day${nDays === 1 ? "" : "s"} to go.`
+              : "This race is behind you."
+            : "Tick “Main race” when adding one."
+        }
         facts={[
-          next && `${shortDate(next.race_date)}${next.distance ? ` · ${next.distance}` : ""}`,
+          main && `${shortDate(main.race_date)}${main.distance ? ` · ${main.distance}` : ""}`,
           current && `Phase: ${current.name}`,
-          next && nDays != null && `${Math.floor(nDays / 7)} weeks and ${nDays % 7} days`,
+          main && nDays != null && nDays >= 0 && `${Math.floor(nDays / 7)} weeks and ${nDays % 7} days`,
         ]}
       />
       {[...errors, msg].filter((e): e is string => !!e).map((e) => (
@@ -150,13 +174,32 @@ export default function RacePlan({ onUnauthorized }: { onUnauthorized: () => voi
           {rs.length + ps.length > 0 ? <Timeline races={rs} phases={ps} today={today} /> : <p className="muted">Nothing planned yet. Add your races and phases below.</p>}
         </Card>
 
-        <Card title="Races" cols={2} tag={next ? `Next ${inDays(nDays ?? 0)}` : undefined} source="Race plan">
+        <Card
+          title="Races"
+          cols={2}
+          tag={main ? `Main ${nDays != null && nDays >= 0 ? inDays(nDays) : "past"}` : "No main race"}
+          tone={main ? undefined : "warn"}
+          source="Race plan"
+        >
           <ul className="list">
-            {rs.map((r) => (
+            {sortedRaces.map((r) => (
               <li key={r.id} className="session other">
                 <div className="session-head static">
-                  <span>{r.name}</span>
-                  <button className="x" aria-label={`Delete ${r.name}`} onClick={() => void run(() => api(`/plan/races/${r.id}`, { method: "DELETE" }), races.reload)}>×</button>
+                  <span>
+                    {r.name} {r.is_main && <span className="tag">Main</span>}
+                  </span>
+                  <span>
+                    {!r.is_main && (
+                      <button
+                        className="ghost"
+                        style={{ minHeight: 28, padding: "0 0.7rem", fontSize: 12 }}
+                        onClick={() => void run(() => api(`/plan/races/${r.id}/main`, { method: "POST" }), races.reload)}
+                      >
+                        Make main
+                      </button>
+                    )}
+                    <button className="x" aria-label={`Delete ${r.name}`} onClick={() => void run(() => api(`/plan/races/${r.id}`, { method: "DELETE" }), races.reload)}>×</button>
+                  </span>
                 </div>
                 <div className="session-meta num">
                   {shortDate(r.race_date)}{r.distance ? ` · ${r.distance}` : ""} · {daysUntil(r.race_date, today) >= 0 ? inDays(daysUntil(r.race_date, today)) : "past"}
@@ -170,6 +213,10 @@ export default function RacePlan({ onUnauthorized }: { onUnauthorized: () => voi
               <label>Date<input type="date" value={rf.race_date} onChange={(e) => setRf({ ...rf, race_date: e.target.value })} required /></label>
               <label>Distance (free text)<input value={rf.distance} onChange={(e) => setRf({ ...rf, distance: e.target.value })} maxLength={60} /></label>
             </div>
+            <label className="check" style={{ marginBottom: "0.85rem" }}>
+              <input type="checkbox" checked={rf.is_main} onChange={(e) => setRf({ ...rf, is_main: e.target.checked })} />
+              <span>Main race (the countdown targets it)</span>
+            </label>
             <button type="submit">Add race</button>
           </form>
         </Card>

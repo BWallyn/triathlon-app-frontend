@@ -100,6 +100,7 @@ export interface Race {
   race_date: string; // YYYY-MM-DD
   distance: string | null;
   notes: string | null;
+  is_main: boolean;
 }
 
 export interface Phase {
