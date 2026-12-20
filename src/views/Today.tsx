@@ -13,6 +13,7 @@ import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
 import { MANUAL, DERIVED, GARMIN } from "../theme";
 import { PlannedCard } from "./PlanWeek";
+import ReadinessCard from "../components/ReadinessCard";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
 
@@ -78,10 +79,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
       ))}
 
       <div className="grid">
-        <Card title="Readiness" tag="Not defined yet" source="Definition pending">
-          <div className="big num">—</div>
-          <p className="muted">The readiness score will be defined later.</p>
-        </Card>
+        <ReadinessCard onUnauthorized={onUnauthorized} />
 
         <Card
           title="This week"
