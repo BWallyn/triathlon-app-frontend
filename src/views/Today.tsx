@@ -12,6 +12,7 @@ import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
 import { DERIVED, GARMIN } from "../theme";
 import Morning from "./Morning";
+import { PlannedCard } from "./PlanWeek";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
 
@@ -150,6 +151,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
+        <PlannedCard onUnauthorized={onUnauthorized} />
         <Checklist day={today} />
         <Morning onUnauthorized={onUnauthorized} />
       </div>

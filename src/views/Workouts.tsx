@@ -10,6 +10,7 @@ import { addDays } from "../health";
 import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
 import { DERIVED, GARMIN } from "../theme";
+import { PlanCard } from "./PlanWeek";
 import { ImportCard, SessionList } from "./Sessions";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
@@ -171,6 +172,7 @@ export default function Workouts({ onUnauthorized, goSettings }: { onUnauthorize
           </div>
         </Card>
 
+        <PlanCard onUnauthorized={onUnauthorized} />
         <ImportCard reload={acts.reload} onUnauthorized={onUnauthorized} />
         <SessionList data={acts.data} error={null} reload={() => void acts.reload()} recent={recent} />
       </div>
