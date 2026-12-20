@@ -48,6 +48,9 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
   const last = list[0];
   const next = (races.data ?? []).find((r) => r.is_main && r.race_date >= today);  // Main race
   const nDays = next ? daysUntil(next.race_date, today) : null;
+  const others = (races.data ?? [])
+    .filter((r) => r.race_date >= today && r.id !== next?.id)
+    .sort((a, b) => (a.race_date < b.race_date ? -1 : 1));
 
   const rows: DayRow[] = Array.from({ length: 7 }, (_, i) => ({ day: addDays(monday, i), swim: 0, bike: 0, run: 0, other: 0 }));
   for (const a of list) {
@@ -102,25 +105,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
               ))}
             </BarChart>
           </ResponsiveContainer>
-        </Card>
-
-        <Card
-          title="Race countdown"
-          tag={next ? (next.distance ?? "Next race") : undefined}
-          source="Race plan"
-        >
-          {next ? (
-            <>
-              <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
-              <p className="line"><b>{next.name}</b></p>
-              <p className="muted">{shortDate(next.race_date)}</p>
-            </>
-          ) : (
-            <>
-              <div className="big num">—</div>
-              <p className="muted">No upcoming race. Add one in Race plan.</p>
-            </>
-          )}
         </Card>
 
         <Card
@@ -183,6 +167,34 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
         </Card>
 
         <PlannedCard onUnauthorized={onUnauthorized} />
+
+        <Card title="Race countdown" cols={2} tag={next ? (next.distance ?? "Main race") : undefined} source="Race plan">
+            {next ? (
+                <>
+                <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
+                <p className="line"><b>{next.name}</b></p>
+                <p className="muted num">
+                    {shortDate(next.race_date)} · {Math.floor((nDays ?? 0) / 7)} weeks and {(nDays ?? 0) % 7} days
+                </p>
+                {others.length > 0 && (
+                    <ul className="kv">
+                    {others.map((r) => (
+                        <li key={r.id}>
+                        <span>{r.name} · {shortDate(r.race_date)}</span>
+                        <span className="num">{inDays(daysUntil(r.race_date, today))}</span>
+                        </li>
+                    ))}
+                    </ul>
+                )}
+                </>
+            ) : (
+                <>
+                <div className="big num">—</div>
+                <p className="muted">No upcoming race. Add one in Race plan.</p>
+                </>
+            )}
+        </Card>
+
         <Checklist day={today} />
       </div>
     </>

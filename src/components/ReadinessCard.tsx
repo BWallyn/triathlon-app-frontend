@@ -35,31 +35,34 @@ export default function ReadinessCard({ onUnauthorized }: { onUnauthorized: () =
   const z = r?.zone ? ZONE[r.zone] : undefined;
 
   return (
-    <Card title="Readiness" tag={z?.label ?? (r ? "Not enough data" : undefined)} tone={z?.tone} source={`${GARMIN} · ${MANUAL} · ${DERIVED}`}>
+    <Card title="Readiness" cols={2} tag={z?.label ?? (r ? "Not enough data" : undefined)} tone={z?.tone} source={`${GARMIN} · ${MANUAL} · ${DERIVED}`}>
         {error && <p className="error">{error}</p>}
-        {r && r.score != null && (
-        <div className="center">
-            <Ring value={r.score} max={100} size={104} stroke={9} tip={`Estimated readiness ${r.score} / 100 (50 = your usual state)`}>
-            <Big value={r.score} />
-            </Ring>
-        </div>
-        )}
-        {r && r.score == null && (
-        <p className="muted">HRV needs 20+ days of baseline ({r.hrv_baseline_days} so far).</p>
-        )}
         {r && (
-        <ul className="kv">
+        <div className="readiness">
+            {r.score != null ? (
+            <Ring value={r.score} max={100} size={112} stroke={9} tip={`Estimated readiness ${r.score} / 100 (50 = your usual state)`}>
+                <Big value={r.score} />
+            </Ring>
+            ) : (
+            <p className="muted">HRV needs 20+ days of baseline ({r.hrv_baseline_days} so far).</p>
+            )}
+            <ul className="kv">
             {Object.entries(r.components).map(([k, v]) => (
-            <li key={k}>
+                <li key={k}>
                 <span>{COMP[k]}</span>
                 <span className="num">{v == null ? "n/a" : sign(v)}</span>
-            </li>
+                </li>
+            ))}
+            </ul>
+        </div>
+        )}
+        {r && r.flags.length > 0 && (
+        <ul className="flags">
+            {r.flags.map((f) => (
+            <li key={f}>{FLAG[f] ?? f}</li>
             ))}
         </ul>
         )}
-        {r?.flags.map((f) => (
-        <p key={f} className="muted">{FLAG[f] ?? f}</p>
-        ))}
     </Card>
   );
 }
