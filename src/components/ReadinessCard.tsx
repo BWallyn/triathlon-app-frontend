@@ -36,34 +36,30 @@ export default function ReadinessCard({ onUnauthorized }: { onUnauthorized: () =
 
   return (
     <Card title="Readiness" tag={z?.label ?? (r ? "Not enough data" : undefined)} tone={z?.tone} source={`${GARMIN} · ${MANUAL} · ${DERIVED}`}>
-      {error && <p className="error">{error}</p>}
-      {r && r.score != null ? (
+        {error && <p className="error">{error}</p>}
+        {r && r.score != null && (
         <div className="center">
-          <Ring value={r.score} max={100} tip={`Estimated readiness ${r.score} / 100 (50 = your usual state)`}>
+            <Ring value={r.score} max={100} size={104} stroke={9} tip={`Estimated readiness ${r.score} / 100 (50 = your usual state)`}>
             <Big value={r.score} />
-          </Ring>
+            </Ring>
         </div>
-      ) : (
-        r && (
-          <>
-            <div className="big num">—</div>
-            <p className="muted">Needs at least 3 components, including HRV with 20+ days of baseline ({r.hrv_baseline_days} so far).</p>
-          </>
-        )
-      )}
-      {r && (
-        <ul className="notes">
-          {Object.entries(r.components).map(([k, v]) => (
+        )}
+        {r && r.score == null && (
+        <p className="muted">HRV needs 20+ days of baseline ({r.hrv_baseline_days} so far).</p>
+        )}
+        {r && (
+        <ul className="kv">
+            {Object.entries(r.components).map(([k, v]) => (
             <li key={k}>
-              <b>{COMP[k]}</b>
-              <span className="num">{v == null ? "not available" : `${sign(v)} vs your usual`}</span>
+                <span>{COMP[k]}</span>
+                <span className="num">{v == null ? "n/a" : sign(v)}</span>
             </li>
-          ))}
+            ))}
         </ul>
-      )}
-      {r?.flags.map((f) => (
+        )}
+        {r?.flags.map((f) => (
         <p key={f} className="muted">{FLAG[f] ?? f}</p>
-      ))}
+        ))}
     </Card>
   );
 }
