@@ -37,6 +37,10 @@ export const daysUntil = (iso: string, from: string) => Math.round((utc(iso) - u
 export const mondayOf = (iso: string) =>
   new Date(utc(iso) - ((new Date(utc(iso)).getUTCDay() + 6) % 7) * DAY_MS).toISOString().slice(0, 10);
 
+/** Date-only strings (YYYY-MM-DD): "Mon, 21 Dec", formatted in UTC so the day never shifts. */
+export const weekdayDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
 export const MISSING_LABEL: Record<string, string> = {
   hr_max: "Max HR",
   hr_rest: "Resting HR",

@@ -110,3 +110,10 @@ export interface Phase {
   end_day: string;
   notes: string | null;
 }
+
+export interface PlannedWorkout {
+  id: number;
+  day: string; // YYYY-MM-DD
+  sport: Sport;
+  title: string;
+}
