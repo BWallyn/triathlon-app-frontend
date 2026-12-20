@@ -8,14 +8,16 @@ import { MANUAL } from "../theme";
 const num = (v: string) => (v === "" ? null : Number(v.replace(",", ".")));
 const str = (v: number | string | null | undefined) => (v == null ? "" : String(v));
 
-const EMPTY = { resting_hr: "", hrv_ms: "", sleep_hours: "", body_battery: "", motivation: "", soreness: "", sleep_quality: "", notes: "" };
+const EMPTY = { resting_hr: "", hrv_ms: "", sleep_hours: "", body_battery: "", motivation: "", soreness: "", sleep_quality: "", fatigue: "", stress: "", notes: "" };
 type Form = typeof EMPTY;
-type ScoreKey = "motivation" | "soreness" | "sleep_quality";
+type ScoreKey = "motivation" | "soreness" | "sleep_quality" | "fatigue" | "stress";
 
 const SCORES: { key: ScoreKey; label: string; hint: string }[] = [
   { key: "motivation", label: "Motivation (1–5)", hint: "5 = very motivated" },
   { key: "soreness", label: "Muscle soreness (1–5)", hint: "5 = very sore" },
   { key: "sleep_quality", label: "Perceived sleep quality (1–5)", hint: "5 = excellent" },
+  { key: "fatigue", label: "Fatigue (1–5)", hint: "5 = very fatigued" },
+  { key: "stress", label: "Stress (1–5)", hint: "5 = very stressed" },
 ];
 
 /** Morning check-in: returns two cards (form + last 14 days) to be placed in a screen grid. */
@@ -35,6 +37,8 @@ export default function Morning({ data, onSaved }: { data: Wellness[] | null; on
       motivation: str(w?.motivation),
       soreness: str(w?.soreness),
       sleep_quality: str(w?.sleep_quality),
+      fatigue: str(w?.fatigue),
+      stress: str(w?.stress),
       notes: w?.notes ?? "",
     });
   }, [day, data]);
@@ -55,6 +59,8 @@ export default function Morning({ data, onSaved }: { data: Wellness[] | null; on
           motivation: num(f.motivation),
           soreness: num(f.soreness),
           sleep_quality: num(f.sleep_quality),
+          fatigue: num(f.fatigue),
+          stress: num(f.stress),
           notes: f.notes || null,
         }),
       });

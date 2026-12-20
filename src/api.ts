@@ -94,6 +94,8 @@ export interface Wellness {
   motivation: number | null; // 1–5, 5 = very motivated
   soreness: number | null; // 1–5, 5 = very sore
   sleep_quality: number | null; // 1–5, 5 = excellent
+  fatigue: number | null; // 1–5, 5 = very fatigued
+  stress: number | null; // 1–5, 5 = very stressed
   notes: string | null;
 }
 
@@ -120,3 +122,14 @@ export interface PlannedWorkout {
   sport: Sport;
   title: string;
 }
+
+export interface Readiness {
+  day: string;
+  score: number | null;
+  status: "ok" | "insufficient";
+  zone: "key" | "maintain" | "easy" | null;
+  components: Record<"hrv" | "rhr" | "sleep" | "subj" | "load", number | null>;
+  flags: string[];
+  hrv_baseline_days: number;
+}
+export interface ReadinessResponse { today: Readiness; series: Readiness[] }
