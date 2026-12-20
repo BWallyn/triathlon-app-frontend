@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { Activity, Race, Sport, WeekRow } from "../api";
+import type { Activity, Race, Sport, WeekRow, Wellness } from "../api";
+import { FeelingChart, HRV, Trend } from "../components/HealthTrend";
 import Big from "../components/Big";
 import Card from "../components/Card";
 import { CURSOR_BAR, GRID, SPORT_FILL, TICK } from "../components/chart";
@@ -7,11 +8,10 @@ import ChartTip from "../components/ChartTip";
 import Checklist from "../components/Checklist";
 import Head from "../components/Head";
 import { SPORT_LABEL, dayLabel, daysUntil, hm, km, mondayOf, shortDate, todayIso } from "../format";
-import { addDays } from "../health";
+import { buildHealth, addDays, summarize } from "../health";
 import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
-import { DERIVED, GARMIN } from "../theme";
-import Morning from "./Morning";
+import { MANUAL, DERIVED, GARMIN } from "../theme";
 import { PlannedCard } from "./PlanWeek";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
@@ -33,6 +33,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
   const weekly = useResource<WeekRow[]>("/metrics/weekly?weeks=2", onUnauthorized);
   const acts = useResource<Activity[]>("/activities?limit=200", onUnauthorized);
   const races = useResource<Race[]>("/plan/races", onUnauthorized);
+  const wellness = useResource<Wellness[]>("/wellness?days=30", onUnauthorized);
 
   const today = todayIso();
   const weeks = weekly.data ?? [];
@@ -53,8 +54,13 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
     if (r) r[a.sport] += a.duration_s / 3600;
   }
   const sessionsThisWeek = list.filter((a) => a.start_time.slice(0, 10) >= monday).length;
+  const wRows = wellness.data ?? [];
+  const health14 = buildHealth(wRows, today, 14);
+  const hrv = summarize(wRows, "hrv_ms", today);
+  const hasHrv = health14.some((d) => d.hrv_ms != null);
+  const hasFeeling = health14.some((d) => d.motivation != null || d.soreness != null || d.sleep_quality != null);
 
-  const errors = [weekly.error, acts.error, races.error].filter((e): e is string => !!e);
+  const errors = [weekly.error, acts.error, races.error, wellness.error].filter((e): e is string => !!e);
 
   return (
     <>
@@ -120,6 +126,33 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
         </Card>
 
         <Card
+          title="HRV"
+          cols={2}
+          tag={hrv.mean7 != null ? `7-day mean ${Math.round(hrv.mean7)} ms` : "Last 14 days"}
+          source={MANUAL}
+        >
+          {hrv.latest ? (
+            <>
+              <Big value={hrv.latest.value} unit="ms" />
+              {hasHrv && <Trend data={health14} m={HRV} baseline={hrv.mean30} reduced={reduced} height={140} />}
+            </>
+          ) : (
+            <>
+              <div className="big num">—</div>
+              <p className="muted">No HRV logged yet. Fill in the morning check-in in Health.</p>
+            </>
+          )}
+        </Card>
+
+        <Card title="How you feel" cols={2} tag="Last 14 days" source={MANUAL}>
+          {hasFeeling ? (
+            <FeelingChart data={health14} reduced={reduced} height={170} />
+          ) : (
+            <p className="muted">No motivation, soreness or sleep-quality scores yet. Fill in the morning check-in in Health.</p>
+          )}
+        </Card>
+
+        <Card
           title="Last workout"
           cols={2}
           tag={last ? SPORT_LABEL[last.sport] : undefined}
@@ -153,7 +186,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
 
         <PlannedCard onUnauthorized={onUnauthorized} />
         <Checklist day={today} />
-        <Morning onUnauthorized={onUnauthorized} />
       </div>
     </>
   );

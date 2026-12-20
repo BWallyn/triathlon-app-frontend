@@ -91,6 +91,9 @@ export interface Wellness {
   hrv_ms: number | null;
   sleep_hours: number | null;
   body_battery: number | null;
+  motivation: number | null; // 1–5, 5 = very motivated
+  soreness: number | null; // 1–5, 5 = very sore
+  sleep_quality: number | null; // 1–5, 5 = excellent
   notes: string | null;
 }
 
