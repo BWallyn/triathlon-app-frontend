@@ -12,7 +12,6 @@ import { buildHealth, addDays, summarize } from "../health";
 import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
 import { MANUAL, DERIVED, GARMIN } from "../theme";
-import Morning from "./Morning";
 import { PlannedCard } from "./PlanWeek";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
