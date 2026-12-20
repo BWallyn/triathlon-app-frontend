@@ -59,8 +59,6 @@ export default function Health({ onUnauthorized }: { onUnauthorized: () => void 
       {wellness.error && <p className="error">{wellness.error}</p>}
 
       <div className="grid">
-        <Morning data={wellness.data} onSaved={wellness.reload} />
-
         {noData ? (
           <Card title="Recovery" cols={4} source={MANUAL}>
             <p className="muted">No recovery data yet. Log HRV, resting HR, sleep, Body Battery and how you feel in the check-in above and the trends appear here.</p>
@@ -129,6 +127,8 @@ export default function Health({ onUnauthorized }: { onUnauthorized: () => void 
             ))}
           </>
         )}
+
+        <Morning data={wellness.data} onSaved={wellness.reload} />
       </div>
     </>
   );
