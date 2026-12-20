@@ -88,12 +88,12 @@ p { margin: 0 0 0.6rem; }
 .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; }
 .r2 { grid-row: span 2; }
 .card {
-  --rx: 0deg; --ry: 0deg; --ty: 0px; --mx: 50%; --my: 50%;
+  --ty: 0px; --mx: 50%; --my: 50%;
   position: relative; display: flex; flex-direction: column; min-width: 0;
   padding: 18px; border-radius: 28px;
   background: var(--card); border: 1px solid var(--line);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  transform: perspective(900px) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry));
+  transform: translateY(var(--ty));
   transition: transform 0.18s ease-out;
   animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 50ms);
