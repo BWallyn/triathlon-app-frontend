@@ -20,8 +20,11 @@ A slim icon rail on the left (bottom tab bar on phones). Real data only: a card 
 left out, and every card footer names its source.
 
 - **Today**: readiness (empty for now, to be defined), this week's volume by day, race countdown, last workout,
-  a daily checklist (items and ticks saved in this browser), and the morning check-in (resting HR, HRV, sleep, Body Battery, how you feel).
-- **Health**: HRV, resting HR, sleep (hours only) and Body Battery with 7-day mean and 30-day baseline, plus recent notes.
+  planned sessions, a daily checklist (items and ticks saved in this browser), plus two health tiles
+  (HRV over 14 days, motivation / soreness / sleep quality over 14 days).
+- **Health**: the morning check-in (resting HR, HRV, sleep, Body Battery, motivation, soreness and perceived
+  sleep quality on 1–5 scales, how you feel), then HRV, resting HR, sleep (hours only), Body Battery and the three
+  1–5 scores with 7-day mean and 30-day baseline, plus recent notes.
 - **Workouts**: last 14 days of sessions, load and fitness (CTL/ATL/TSB, estimated), split by sport, 12-week volume,
   `.FIT` import and RPE / notes per session.
 - **Nutrition**: placeholder, to be defined.
