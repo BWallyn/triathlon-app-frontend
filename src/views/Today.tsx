@@ -100,10 +100,8 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
 
       <div className="grid">
 
-        # Readiness card
         <ReadinessCard onUnauthorized={onUnauthorized} />
 
-        # Duration of training this week card, per day, vs last week
         <Card
           title="This week"
           cols={2}
@@ -127,7 +125,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           </ResponsiveContainer>
         </Card>
 
-        # Split by sport card, last 7 days
         <Card title="Split by sport" tag="Last 7 days" source={GARMIN}>
           {split.length > 0 ? (
             <>
@@ -155,7 +152,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
-        # Amount of sleep card, last 7 days, vs 30-day baseline
         <Card
           title="Sleep"
           cols={2}
@@ -194,7 +190,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
-        # Race countdown card
         <Card
           title="Race countdown"
           tag={next ? (next.distance ?? "Next race") : undefined}
@@ -214,7 +209,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
-        # Last workout card
         <Card
           title="Last workout"
           cols={2}
@@ -247,10 +241,8 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
-        # Planned workouts card
         <PlannedCard onUnauthorized={onUnauthorized} />
 
-        # Checklist card
         <Checklist day={today} />
       </div>
     </>
