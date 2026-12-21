@@ -1,7 +1,12 @@
 import type { Wellness } from "./api";
 
-export type Metric = "resting_hr" | "hrv_ms" | "sleep_hours" | "body_battery" | "motivation" | "soreness" | "sleep_quality";
-export const METRIC_KEYS: Metric[] = ["resting_hr", "hrv_ms", "sleep_hours", "body_battery", "motivation", "soreness", "sleep_quality"];
+export type Metric =
+  | "resting_hr" | "hrv_ms" | "sleep_hours" | "body_battery"
+  | "motivation" | "soreness" | "sleep_quality" | "fatigue" | "stress";
+export const METRIC_KEYS: Metric[] = [
+  "resting_hr", "hrv_ms", "sleep_hours", "body_battery",
+  "motivation", "soreness", "sleep_quality", "fatigue", "stress",
+];
 
 export type HealthPoint = { day: string } & Record<Metric, number | null> & Record<`${Metric}_7`, number | null>;
 

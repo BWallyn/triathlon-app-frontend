@@ -1,21 +1,29 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Activity, Race, Sport, WeekRow, Wellness } from "../api";
-import { FeelingChart, HRV, Trend } from "../components/HealthTrend";
 import Big from "../components/Big";
 import Card from "../components/Card";
 import { CURSOR_BAR, GRID, SPORT_FILL, TICK } from "../components/chart";
 import ChartTip from "../components/ChartTip";
 import Checklist from "../components/Checklist";
 import Head from "../components/Head";
+import { SLEEP, Trend } from "../components/HealthTrend";
 import { SPORT_LABEL, dayLabel, daysUntil, hm, km, mondayOf, shortDate, todayIso } from "../format";
-import { buildHealth, addDays, summarize } from "../health";
+import { addDays, buildHealth, summarize, type Metric } from "../health";
 import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
-import { MANUAL, DERIVED, GARMIN } from "../theme";
+import { DERIVED, GARMIN, MANUAL } from "../theme";
 import { PlannedCard } from "./PlanWeek";
 import ReadinessCard from "../components/ReadinessCard";
 
 const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
+
+const FEEL: { key: Metric; label: string }[] = [
+  { key: "motivation", label: "Motivation" },
+  { key: "soreness", label: "Muscle soreness" },
+  { key: "sleep_quality", label: "Sleep quality" },
+  { key: "fatigue", label: "Fatigue" },
+  { key: "stress", label: "Stress" },
+];
 
 interface DayRow {
   day: string;
@@ -46,11 +54,8 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
 
   const list = acts.data ?? [];
   const last = list[0];
-  const next = (races.data ?? []).find((r) => r.is_main && r.race_date >= today);  // Main race
+  const next = (races.data ?? []).find((r) => r.is_main && r.race_date >= today); // Main race
   const nDays = next ? daysUntil(next.race_date, today) : null;
-  const others = (races.data ?? [])
-    .filter((r) => r.race_date >= today && r.id !== next?.id)
-    .sort((a, b) => (a.race_date < b.race_date ? -1 : 1));
 
   const rows: DayRow[] = Array.from({ length: 7 }, (_, i) => ({ day: addDays(monday, i), swim: 0, bike: 0, run: 0, other: 0 }));
   for (const a of list) {
@@ -58,11 +63,23 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
     if (r) r[a.sport] += a.duration_s / 3600;
   }
   const sessionsThisWeek = list.filter((a) => a.start_time.slice(0, 10) >= monday).length;
+
+  // Split by sport, last 7 days
+  const since7 = addDays(today, -6);
+  const week7 = list.filter((a) => a.start_time.slice(0, 10) >= since7);
+  const split = SPORTS.map((s) => ({
+    sport: s,
+    name: SPORT_LABEL[s],
+    value: week7.filter((a) => a.sport === s).reduce((t, a) => t + a.duration_s, 0),
+  })).filter((d) => d.value > 0);
+
+  // Wellness
   const wRows = wellness.data ?? [];
   const health14 = buildHealth(wRows, today, 14);
-  const hrv = summarize(wRows, "hrv_ms", today);
-  const hasHrv = health14.some((d) => d.hrv_ms != null);
-  const hasFeeling = health14.some((d) => d.motivation != null || d.soreness != null || d.sleep_quality != null);
+  const sleep = summarize(wRows, "sleep_hours", today);
+  const sleepSub = sleep.latest ? (sleep.latest.day === today ? "Today" : `Last reading ${shortDate(sleep.latest.day)}`) : "No reading";
+  const feel = FEEL.map((f) => ({ ...f, s: summarize(wRows, f.key, today) }));
+  const hasFeel = feel.some((f) => f.s.latest != null);
 
   const errors = [weekly.error, acts.error, races.error, wellness.error].filter((e): e is string => !!e);
 
@@ -108,29 +125,86 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
         </Card>
 
         <Card
-          title="HRV"
-          cols={2}
-          tag={hrv.mean7 != null ? `7-day mean ${Math.round(hrv.mean7)} ms` : "Last 14 days"}
-          source={MANUAL}
+          title="Race countdown"
+          tag={next ? (next.distance ?? "Next race") : undefined}
+          source="Race plan"
         >
-          {hrv.latest ? (
+          {next ? (
             <>
-              <Big value={hrv.latest.value} unit="ms" />
-              {hasHrv && <Trend data={health14} m={HRV} baseline={hrv.mean30} reduced={reduced} height={140} />}
+              <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
+              <p className="line"><b>{next.name}</b></p>
+              <p className="muted">{shortDate(next.race_date)}</p>
             </>
           ) : (
             <>
               <div className="big num">—</div>
-              <p className="muted">No HRV logged yet. Fill in the morning check-in in Health.</p>
+              <p className="muted">No upcoming race. Add one in Race plan.</p>
             </>
           )}
         </Card>
 
-        <Card title="How you feel" cols={2} tag="Last 14 days" source={MANUAL}>
-          {hasFeeling ? (
-            <FeelingChart data={health14} reduced={reduced} height={170} />
+        <Card
+          title="Sleep"
+          cols={2}
+          tag={sleep.mean7 != null ? `7-night ${hm(sleep.mean7 * 3600)}` : "Hours slept"}
+          source={MANUAL}
+        >
+          <Big value={(sleep.latest?.value ?? 0) * 3600} format={sleep.latest ? hm : () => "—"} />
+          <p className="muted num">{sleepSub} · sleep stages are not stored, only hours.</p>
+          {health14.some((d) => d.sleep_hours != null) ? (
+            <Trend data={health14} m={SLEEP} baseline={sleep.mean30} reduced={reduced} height={140} />
           ) : (
-            <p className="muted">No motivation, soreness or sleep-quality scores yet. Fill in the morning check-in in Health.</p>
+            <p className="muted">No sleep readings in the last 14 days. Fill in the morning check-in in Health.</p>
+          )}
+        </Card>
+
+        <Card title="Split by sport" tag="Last 7 days" source={GARMIN}>
+          {split.length > 0 ? (
+            <>
+              <ResponsiveContainer width="100%" height={150}>
+                <PieChart>
+                  <Pie data={split} dataKey="value" nameKey="name" innerRadius={44} outerRadius={68} paddingAngle={2} stroke="none" isAnimationActive={!reduced}>
+                    {split.map((d) => (
+                      <Cell key={d.sport} fill={SPORT_FILL[d.sport]} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTip title={`${shortDate(since7)} – ${shortDate(today)}`} fmt={(_k, v, name) => [name, hm(v)]} />} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="legend num">
+                {split.map((d) => (
+                  <span key={d.sport}>
+                    <i className="dot" style={{ background: SPORT_FILL[d.sport] }} />
+                    {d.name} <b>{hm(d.value)}</b>
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="muted">No sessions in the last 7 days.</p>
+          )}
+        </Card>
+
+        <Card title="How you feel" tag="Latest · 7-day mean" source={MANUAL}>
+          {hasFeel ? (
+            <>
+              <ul className="kv">
+                {feel.map(({ key, label, s }) => (
+                  <li key={key}>
+                    <span>{label}</span>
+                    <span className="num">
+                      {s.latest ? `${s.latest.value} / 5` : "—"}
+                      {s.mean7 != null && ` · ${s.mean7.toFixed(1)}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted" style={{ marginTop: "0.6rem" }}>
+                5 = good for motivation and sleep quality; 5 = bad for soreness, fatigue and stress.
+              </p>
+            </>
+          ) : (
+            <p className="muted">No scores yet. Fill in the morning check-in in Health.</p>
           )}
         </Card>
 
@@ -167,34 +241,6 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
         </Card>
 
         <PlannedCard onUnauthorized={onUnauthorized} />
-
-        <Card title="Race countdown" cols={2} tag={next ? (next.distance ?? "Main race") : undefined} source="Race plan">
-            {next ? (
-                <>
-                <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
-                <p className="line"><b>{next.name}</b></p>
-                <p className="muted num">
-                    {shortDate(next.race_date)} · {Math.floor((nDays ?? 0) / 7)} weeks and {(nDays ?? 0) % 7} days
-                </p>
-                {others.length > 0 && (
-                    <ul className="kv">
-                    {others.map((r) => (
-                        <li key={r.id}>
-                        <span>{r.name} · {shortDate(r.race_date)}</span>
-                        <span className="num">{inDays(daysUntil(r.race_date, today))}</span>
-                        </li>
-                    ))}
-                    </ul>
-                )}
-                </>
-            ) : (
-                <>
-                <div className="big num">—</div>
-                <p className="muted">No upcoming race. Add one in Race plan.</p>
-                </>
-            )}
-        </Card>
-
         <Checklist day={today} />
       </div>
     </>
