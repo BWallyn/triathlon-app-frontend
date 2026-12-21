@@ -133,3 +133,24 @@ export interface Readiness {
   hrv_baseline_days: number;
 }
 export interface ReadinessResponse { today: Readiness; series: Readiness[] }
+
+export interface SyncLog {
+  id: number;
+  trigger: "manual" | "cron";
+  status: "running" | "ok" | "partial" | "error";
+  started_at: string;
+  finished_at: string | null;
+  activities_added: number;
+  activities_linked: number;
+  error: string | null;
+  sleep_days: number;
+  metric_days: number;
+}
+
+export interface GarminStatus {
+  configured: boolean;
+  running: boolean;
+  last_sync: SyncLog | null;
+  key_expires_on: string | null;
+  key_days_left: number | null;
+}
