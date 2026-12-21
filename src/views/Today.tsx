@@ -99,8 +99,11 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
       ))}
 
       <div className="grid">
+
+        # Readiness card
         <ReadinessCard onUnauthorized={onUnauthorized} />
 
+        # Duration of training this week card, per day, vs last week
         <Card
           title="This week"
           cols={2}
@@ -124,40 +127,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           </ResponsiveContainer>
         </Card>
 
-        <Card
-          title="Race countdown"
-          tag={next ? (next.distance ?? "Next race") : undefined}
-          source="Race plan"
-        >
-          {next ? (
-            <>
-              <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
-              <p className="line"><b>{next.name}</b></p>
-              <p className="muted">{shortDate(next.race_date)}</p>
-            </>
-          ) : (
-            <>
-              <div className="big num">—</div>
-              <p className="muted">No upcoming race. Add one in Race plan.</p>
-            </>
-          )}
-        </Card>
-
-        <Card
-          title="Sleep"
-          cols={2}
-          tag={sleep.mean7 != null ? `7-night ${hm(sleep.mean7 * 3600)}` : "Hours slept"}
-          source={MANUAL}
-        >
-          <Big value={(sleep.latest?.value ?? 0) * 3600} format={sleep.latest ? hm : () => "—"} />
-          <p className="muted num">{sleepSub} · sleep stages are not stored, only hours.</p>
-          {health14.some((d) => d.sleep_hours != null) ? (
-            <Trend data={health14} m={SLEEP} baseline={sleep.mean30} reduced={reduced} height={140} />
-          ) : (
-            <p className="muted">No sleep readings in the last 14 days. Fill in the morning check-in in Health.</p>
-          )}
-        </Card>
-
+        # Split by sport card, last 7 days
         <Card title="Split by sport" tag="Last 7 days" source={GARMIN}>
           {split.length > 0 ? (
             <>
@@ -185,6 +155,22 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
+        # Amount of sleep card, last 7 days, vs 30-day baseline
+        <Card
+          title="Sleep"
+          cols={2}
+          tag={sleep.mean7 != null ? `7 nights ${hm(sleep.mean7 * 3600)}` : "Hours slept"}
+          source={MANUAL}
+        >
+          <Big value={(sleep.latest?.value ?? 0) * 3600} format={sleep.latest ? hm : () => "—"} />
+          <p className="muted num">{sleepSub} · sleep stages are not stored, only hours.</p>
+          {health14.some((d) => d.sleep_hours != null) ? (
+            <Trend data={health14} m={SLEEP} baseline={sleep.mean30} reduced={reduced} height={140} />
+          ) : (
+            <p className="muted">No sleep readings in the last 14 days. Fill in the morning check-in in Health.</p>
+          )}
+        </Card>
+
         <Card title="How you feel" tag="Latest · 7-day mean" source={MANUAL}>
           {hasFeel ? (
             <>
@@ -208,6 +194,27 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
+        # Race countdown card
+        <Card
+          title="Race countdown"
+          tag={next ? (next.distance ?? "Next race") : undefined}
+          source="Race plan"
+        >
+          {next ? (
+            <>
+              <Big value={nDays ?? 0} unit={nDays === 1 ? "day" : "days"} />
+              <p className="line"><b>{next.name}</b></p>
+              <p className="muted">{shortDate(next.race_date)}</p>
+            </>
+          ) : (
+            <>
+              <div className="big num">—</div>
+              <p className="muted">No upcoming race. Add one in Race plan.</p>
+            </>
+          )}
+        </Card>
+
+        # Last workout card
         <Card
           title="Last workout"
           cols={2}
@@ -240,7 +247,10 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           )}
         </Card>
 
+        # Planned workouts card
         <PlannedCard onUnauthorized={onUnauthorized} />
+
+        # Checklist card
         <Checklist day={today} />
       </div>
     </>
