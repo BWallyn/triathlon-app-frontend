@@ -4,6 +4,7 @@ import Card from "../components/Card";
 import Head from "../components/Head";
 import { useResource } from "../hooks";
 import GarminSync from "../components/GarminSync";
+import WithingsSync from "../components/WithingsSync";
 
 type Key = "hr_max" | "hr_rest" | "lthr" | "trimp_b" | "ftp_w";
 
@@ -61,6 +62,7 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
           </form>
         </Card>
         <GarminSync onUnauthorized={onUnauthorized} />
+        <WithingsSync onUnauthorized={onUnauthorized} />
         <Card title="Account" cols={2} source="This browser">
           <p className="muted">The access token is stored in this browser.</p>
           <button className="ghost" onClick={onLogout}>Sign out</button>
