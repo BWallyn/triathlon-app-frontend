@@ -12,6 +12,7 @@ import { useResource } from "../hooks";
 import { useReducedMotion } from "../motion";
 import { MANUAL } from "../theme";
 import Morning from "./Morning";
+import BodyCards from "../components/BodyCards";
 
 export default function Health({ onUnauthorized }: { onUnauthorized: () => void }) {
   const reduced = useReducedMotion();
@@ -127,6 +128,8 @@ export default function Health({ onUnauthorized }: { onUnauthorized: () => void 
             ))}
           </>
         )}
+
+        <BodyCards onUnauthorized={onUnauthorized} win={win} />
 
         <Morning data={wellness.data} onSaved={wellness.reload} />
       </div>
