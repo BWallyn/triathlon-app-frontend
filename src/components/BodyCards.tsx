@@ -9,7 +9,7 @@ import { ACCENT, CURSOR_LINE, GRID, TICK, WHITE } from "./chart";
 import ChartTip from "./ChartTip";
 
 type Key = "weight_kg" | "fat_ratio_pct" | "fat_mass_kg" | "muscle_mass_kg" | "hydration_kg" | "bone_mass_kg";
-type Measure = { measured_at: string } & Partial<Record<Key, number>>;
+type Measure = { day: string } & Partial<Record<Key, number>>;
 
 const METRICS: { key: Key; title: string; unit: string; digits: number; cols: 2 | 4 }[] = [
   { key: "weight_kg", title: "Weight", unit: "kg", digits: 1, cols: 4 },
@@ -37,20 +37,19 @@ function weeklyTrend(points: { day: string; value: number }[], today: string): n
 /** Withings body measurements: first weigh-in of each day, with its 7-day mean. */
 export default function BodyCards({ onUnauthorized, win }: { onUnauthorized: () => void; win: number }) {
   const reduced = useReducedMotion();
-  const { data, error, loading } = useResource<{ measures: Measure[] }>("/withings/preview?days=365", onUnauthorized);
+  const { data, error, loading } = useResource<{ measures: Measure[] }>("/withings/measures?days=365", onUnauthorized);
   const today = todayIso();
 
   // Rows arrive oldest first, so the first one seen for a day is the morning weigh-in.
   const byDay = new Map<string, Measure>();
   for (const m of data?.measures ?? []) {
-    const day = m.measured_at.slice(0, 10);
-    if (!byDay.has(day)) byDay.set(day, m);
+    if (!byDay.has(m.day)) byDay.set(m.day, m);
   }
 
   if (error || (!loading && byDay.size === 0)) {
     return (
       <Card title="Body" cols={4} tag="No data" source="Withings">
-        {error ? <p className="error">{error}</p> : <p className="muted">No weigh-in in the last 12 months. Step on your scale, then reload.</p>}
+        {error ? <p className="error">{error}</p> : <p className="muted">No weigh-in in the last 12 months. Sync Withings in Settings.</p>}
       </Card>
     );
   }
