@@ -119,7 +119,7 @@ export default function App() {
         {tab === "today" && <Today onUnauthorized={logout} />}
         {tab === "health" && <Health onUnauthorized={logout} />}
         {tab === "workouts" && <Workouts onUnauthorized={logout} goSettings={goSettings} />}
-        {tab === "nutrition" && <Nutrition />}
+        {tab === "nutrition" && <Nutrition onUnauthorized={logout} />}
         {tab === "race" && <RacePlan onUnauthorized={logout} />}
         {tab === "memory" && <CoachMemory onUnauthorized={logout} />}
         {tab === "coach" && <Coach onUnauthorized={logout} />}
