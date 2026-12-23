@@ -3,7 +3,7 @@ import type { Wellness } from "../api";
 import Big from "../components/Big";
 import Card from "../components/Card";
 import Head from "../components/Head";
-import { HRV, MOTIVATION, RHR, SLEEP, SLEEP_QUALITY, SORENESS, Trend, fmtMetric } from "../components/HealthTrend";
+import { HRV, MOTIVATION, RHR, SLEEP, SLEEP_QUALITY, SORENESS, STRESS, Trend, fmtMetric } from "../components/HealthTrend";
 import Ring from "../components/Ring";
 import Seg from "../components/Seg";
 import { dayLabel, hm, shortDate, todayIso } from "../format";
@@ -30,7 +30,8 @@ export default function Health({ onUnauthorized }: { onUnauthorized: () => void 
   const motivation = summarize(rows, "motivation", today);
   const soreness = summarize(rows, "soreness", today);
   const sleepQuality = summarize(rows, "sleep_quality", today);
-  const noData = !wellness.loading && [hrv, rhr, sleep, bb, motivation, soreness, sleepQuality].every((s) => s.latest == null);
+  const stress = summarize(rows, "stress", today);
+  const noData = !wellness.loading && [hrv, rhr, sleep, bb, motivation, soreness, sleepQuality, stress].every((s) => s.latest == null);
   const withNotes = rows.filter((r) => r.notes).sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 4);
   const entries30 = rows.filter((r) => r.day >= health[Math.max(0, health.length - 30)]?.day).length;
 
@@ -41,6 +42,7 @@ export default function Health({ onUnauthorized }: { onUnauthorized: () => void 
     { m: MOTIVATION, s: motivation },
     { m: SORENESS, s: soreness },
     { m: SLEEP_QUALITY, s: sleepQuality },
+    { m: STRESS, s: stress },
   ];
 
   return (

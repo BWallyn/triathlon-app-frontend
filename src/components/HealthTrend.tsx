@@ -22,6 +22,7 @@ export const SLEEP: MetricConfig = { key: "sleep_hours", title: "Sleep", unit: "
 export const MOTIVATION: MetricConfig = { key: "motivation", title: "Motivation", unit: "/ 5", digits: 1, domain: [1, 5], note: "1 = none, 5 = very motivated" };
 export const SORENESS: MetricConfig = { key: "soreness", title: "Muscle soreness", unit: "/ 5", digits: 1, domain: [1, 5], note: "1 = none, 5 = very sore" };
 export const SLEEP_QUALITY: MetricConfig = { key: "sleep_quality", title: "Perceived sleep quality", unit: "/ 5", digits: 1, domain: [1, 5], note: "1 = poor, 5 = excellent" };
+export const STRESS: MetricConfig = { key: "stress", title: "Stress", unit: "/ 5", digits: 1, domain: [1, 5], note: "1 = none, 5 = very stressed" };
 
 export const fmtMetric = (m: MetricConfig, v: number) =>
   m.key === "sleep_hours" ? hm(v * 3600) : `${v.toFixed(m.digits)}${m.unit ? ` ${m.unit}` : ""}`;
