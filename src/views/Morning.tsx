@@ -76,7 +76,7 @@ export default function Morning({ data, onSaved }: { data: Wellness[] | null; on
 
   return (
     <>
-      <Card title="Morning check-in" cols={2} tag="Log" source={MANUAL}>
+      <Card title="Morning check-in" cols={2} tag="Log" source={MANUAL} className="morning-checkin">
         <form onSubmit={save}>
           <label>
             Date
