@@ -138,6 +138,7 @@ p { margin: 0 0 0.6rem; }
 .tag.ok { color: var(--ok); } .tag.warn { color: var(--warn); } .tag.bad { color: var(--bad); }
 .card-body { flex: 1; min-width: 0; }
 .foot { display: flex; align-items: center; gap: 0.5rem; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.morning-checkin { align-self: start; height: fit-content; }
 .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
 .big { font-size: 2.9rem; font-weight: 300; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 0.3rem; }
 .big small { font-size: 0.9rem; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 0.35rem; }
