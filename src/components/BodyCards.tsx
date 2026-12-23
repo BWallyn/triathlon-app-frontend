@@ -13,8 +13,8 @@ type Measure = { day: string } & Partial<Record<Key, number>>;
 
 const METRICS: { key: Key; title: string; unit: string; digits: number; cols: 2 | 4 }[] = [
   { key: "weight_kg", title: "Weight", unit: "kg", digits: 1, cols: 4 },
-  { key: "fat_ratio_pct", title: "Body fat", unit: "%", digits: 1, cols: 2 },
   { key: "muscle_mass_kg", title: "Muscle mass", unit: "kg", digits: 1, cols: 2 },
+  { key: "fat_ratio_pct", title: "Body fat", unit: "%", digits: 1, cols: 2 },
   { key: "hydration_kg", title: "Body water", unit: "kg", digits: 1, cols: 2 },
   { key: "bone_mass_kg", title: "Bone mass", unit: "kg", digits: 2, cols: 2 },
 ];
