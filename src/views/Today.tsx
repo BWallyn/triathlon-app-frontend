@@ -156,7 +156,7 @@ export default function Today({ onUnauthorized }: { onUnauthorized: () => void }
           title="Sleep"
           cols={2}
           tag={sleep.mean7 != null ? `7 nights ${hm(sleep.mean7 * 3600)}` : "Hours slept"}
-          source={MANUAL}
+          source={GARMIN}
         >
           <Big value={(sleep.latest?.value ?? 0) * 3600} format={sleep.latest ? hm : () => "—"} />
           <p className="muted num">{sleepSub} · sleep stages are not stored, only hours.</p>
