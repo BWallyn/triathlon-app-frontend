@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api";
 import Card from "../components/Card";
 import Head from "../components/Head";
+import { todayIso } from "../format";
 
 export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => void }) {
   const [days, setDays] = useState("14");
@@ -14,7 +15,13 @@ export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => voi
     setBusy(true);
     setCopied(false);
     try {
-      const r = await api<{ text: string }>(`/summary/coach?days=${days}`);
+      const yesterday = new Date(`${todayIso()}T00:00:00`);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const endDate = [yesterday.getFullYear(), String(yesterday.getMonth() + 1).padStart(2, "0"), String(yesterday.getDate()).padStart(2, "0")].join("-");
+      const path = days === "previous"
+        ? `/summary/coach?days=1&end_date=${encodeURIComponent(endDate)}`
+        : `/summary/coach?days=${days}`;
+      const r = await api<{ text: string }>(path);
       setText(r.text);
       setErr(null);
     } catch (e) {
@@ -37,11 +44,12 @@ export default function Coach({ onUnauthorized: _ }: { onUnauthorized: () => voi
     <>
       <Head first="Coach summary." second="Generate, copy, paste." facts={["Paste it into the Triathlon coach project conversation"]} />
       <div className="grid">
-        <Card title="Generate" cols={text ? 1 : 4} tag={`${days} days`} source="Tri Coach API">
+        <Card title="Generate" cols={text ? 1 : 4} tag={days === "previous" ? "Previous day" : `${days} days`} source="Tri Coach API">
           <div className="row">
             <label>
               Window
               <select value={days} onChange={(e) => setDays(e.target.value)}>
+                <option value="previous">Previous day</option>
                 <option value="7">7 days</option>
                 <option value="14">14 days</option>
                 <option value="28">28 days</option>
