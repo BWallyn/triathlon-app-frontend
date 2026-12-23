@@ -1,17 +1,12 @@
-import Card from "../components/Card";
 import Head from "../components/Head";
+import Foods from "./nutrition/Foods";
 
-/** Placeholder: nutrition tracking is prepared here and will be defined later. */
-export default function Nutrition() {
+export default function Nutrition({ onUnauthorized }: { onUnauthorized: () => void }) {
   return (
     <>
-      <Head first="Nutrition tracking is not set up yet." second="We will define it together." />
+      <Head first="Nutrition." second="Your food library." />
       <div className="grid">
-        <Card title="Nutrition" cols={4} tag="Not set up yet" source="Definition pending">
-          <p className="muted">
-            No nutrition data is stored. Daily macros against your targets, the last 7 days of protein and food logging will appear here once they are defined.
-          </p>
-        </Card>
+        <Foods onUnauthorized={onUnauthorized} />
       </div>
     </>
   );
