@@ -88,7 +88,7 @@ export default function Foods({ onUnauthorized }: { onUnauthorized: () => void }
           ))}
         </ul>
       </Card>
-      <Card title={editing ? "Edit food" : "New food"} cols={2} source="Values per 100 g or 100 ml">
+      <Card title={editing ? "Edit food" : "New food"} cols={2} className="fit" source="Values per 100 g or 100 ml">
         <form onSubmit={save}>
           {input("name", "Name", true)}
           {input("brand", "Brand")}
