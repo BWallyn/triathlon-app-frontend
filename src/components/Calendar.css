@@ -1,0 +1,26 @@
+/* Month calendar */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cal-bar .check { margin-left: auto; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { font-size: 12px; color: var(--muted); text-align: center; }
+button.cal-day { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px;
+  min-height: 84px; padding: 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--field);
+  color: #fff; font-size: 12px; text-align: left; overflow: hidden; }
+button.cal-day.out { opacity: 0.4; }
+button.cal-day.today { border-color: var(--accent); }
+button.cal-day[aria-pressed="true"] { background: var(--accent-soft); border-color: #fff; }
+.cal-chip, .cal-phase { display: block; border-radius: 6px; padding: 1px 5px; font-size: 11px; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent; }
+.cal-chip.done { background: var(--accent); color: #0b1118; }
+.cal-chip.planned { border: 1px dashed #fff; }
+.cal-chip.race { background: #fff; color: #161616; font-weight: 700; }
+.cal-phase { min-height: 17px; background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 760px) {
+  button.cal-day { min-height: 56px; padding: 4px; align-items: center; }
+  .cal-chip { width: 8px; height: 8px; padding: 0; font-size: 0; border-radius: 50%; }
+  .cal-phase { width: 100%; min-height: 4px; height: 4px; padding: 0; font-size: 0; }
+}
+
+@media (max-width: 760px) {
+  .cal.meals .cal-chip { width: auto; height: auto; padding: 0 2px; font-size: 9px; border-radius: 4px; max-width: 100%; }
+}
