@@ -5,7 +5,7 @@ import { addDays } from "../health";
 import { useResource } from "../hooks";
 import { GARMIN, MANUAL } from "../theme";
 import Card from "./Card";
-import "./calendar.css";
+import "./Calendar.css";
 
 type Props = { onUnauthorized: () => void; refresh?: unknown };
 
