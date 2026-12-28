@@ -5,6 +5,7 @@ import Card from "../components/Card";
 import { ACCENT, CURSOR_BAR, CURSOR_LINE, GRID, SPORT_FILL, TICK, WHITE } from "../components/chart";
 import ChartTip from "../components/ChartTip";
 import Head from "../components/Head";
+import LoadStat from "../components/LoadStat";
 import { SPORT_LABEL, hm, shortDate, todayIso } from "../format";
 import { addDays } from "../health";
 import { useResource } from "../hooks";
@@ -74,9 +75,9 @@ export default function Workouts({ onUnauthorized, goSettings }: { onUnauthorize
         {series.length > 0 && last && (
           <Card title="Load and fitness" cols={2} rows={2} tag={last.warmup ? "History < 42 days" : "Estimated"} tone={last.warmup ? "warn" : undefined} source={DERIVED}>
             <div className="stats num">
-              <div><p className="eyebrow">Fitness · CTL</p><Big value={last.ctl} digits={1} /></div>
-              <div><p className="eyebrow">Fatigue · ATL</p><Big value={last.atl} digits={1} /></div>
-              <div><p className="eyebrow">Form · TSB</p><Big value={last.tsb} digits={1} /></div>
+              <LoadStat metric="ctl" value={last.ctl} />
+              <LoadStat metric="atl" value={last.atl} />
+              <LoadStat metric="tsb" value={last.tsb} />
             </div>
             {last.warmup && <p className="muted">Less than 42 days of history: CTL is underestimated until you import more sessions.</p>}
             <ResponsiveContainer width="100%" height={290}>
