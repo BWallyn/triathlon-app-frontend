@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type Activity, type PlannedWorkout } from "../api";
+import { api, type Activity} from "../api";
 import Card from "./Card";
 import { SPORT_LABEL, hm, km, weekdayDate } from "../format";
 
