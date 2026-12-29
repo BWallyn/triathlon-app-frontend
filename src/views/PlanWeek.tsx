@@ -17,8 +17,6 @@ import { addDays } from "../health";
 import { useResource } from "../hooks";
 import { MANUAL } from "../theme";
 
-const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
-
 const INTENSITIES: { value: WorkoutIntensity; label: string }[] = [
   { value: "recovery", label: "Recovery" },
   { value: "easy", label: "Easy" },
@@ -143,10 +141,6 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Error");
     }
-  };
-
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setForm((current) => ({ ...current, [key]: value }));
   };
 
   const submit = (e: React.FormEvent) => {
