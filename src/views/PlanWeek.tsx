@@ -17,6 +17,8 @@ import { addDays } from "../health";
 import { useResource } from "../hooks";
 import { MANUAL } from "../theme";
 
+const SPORTS: Sport[] = ["swim", "bike", "run", "other"];
+
 const INTENSITIES: { value: WorkoutIntensity; label: string }[] = [
   { value: "recovery", label: "Recovery" },
   { value: "easy", label: "Easy" },
@@ -141,6 +143,13 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Error");
     }
+  };
+
+  const update = <K extends keyof FormState>(
+    key: K,
+    value: FormState[K],
+    ) => {
+    setForm((current) => ({ ...current, [key]: value }));
   };
 
   const submit = (e: React.FormEvent) => {
@@ -295,8 +304,165 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
         {msg && <p className="error">{msg}</p>}
 
         <form onSubmit={submit} className="stack">
-          {/* Conserve ici l'intégralité du formulaire actuel,
-              depuis le titre h3 jusqu'à la fin du formulaire. */}
+          <h3>{editingId !== null ? "Edit session" : "Add a session"}</h3>
+
+            <div className="row">
+            <label>
+                Day
+                <input
+                type="date"
+                value={form.day}
+                onChange={(e) => update("day", e.target.value)}
+                required
+                />
+            </label>
+
+            <label>
+                Sport
+                <select
+                value={form.sport}
+                onChange={(e) => update("sport", e.target.value as Sport)}
+                >
+                {SPORTS.map((s) => (
+                    <option key={s} value={s}>
+                    {SPORT_LABEL[s]}
+                    </option>
+                ))}
+                </select>
+            </label>
+            </div>
+
+            <label>
+            Title
+            <input
+                value={form.title}
+                onChange={(e) => update("title", e.target.value)}
+                maxLength={120}
+                required
+            />
+            </label>
+
+            <label>
+            Description / instructions
+            <textarea
+                value={form.description}
+                onChange={(e) => update("description", e.target.value)}
+                maxLength={4000}
+                rows={3}
+            />
+            </label>
+
+            <div className="row">
+            <label>
+                Target duration (min)
+                <input
+                type="number"
+                min="1"
+                max="1440"
+                value={form.duration}
+                onChange={(e) => update("duration", e.target.value)}
+                />
+            </label>
+
+            <label>
+                Target distance (m)
+                <input
+                type="number"
+                min="1"
+                max="500000"
+                value={form.distance}
+                onChange={(e) => update("distance", e.target.value)}
+                />
+            </label>
+            </div>
+
+            <label>
+            Intensity
+            <select
+                value={form.intensity}
+                onChange={(e) =>
+                update("intensity", e.target.value as WorkoutIntensity | "")
+                }
+            >
+                <option value="">Not specified</option>
+                {INTENSITIES.map((item) => (
+                <option key={item.value} value={item.value}>
+                    {item.label}
+                </option>
+                ))}
+            </select>
+            </label>
+
+            <label>
+            Objective
+            <input
+                value={form.objective}
+                onChange={(e) => update("objective", e.target.value)}
+                maxLength={200}
+                placeholder="Technique, endurance, strength..."
+            />
+            </label>
+
+            <div className="row">
+            <label>
+                Priority
+                <select
+                value={form.priority}
+                onChange={(e) =>
+                    update("priority", e.target.value as WorkoutPriority)
+                }
+                >
+                {PRIORITIES.map((item) => (
+                    <option key={item.value} value={item.value}>
+                    {item.label}
+                    </option>
+                ))}
+                </select>
+            </label>
+
+            <label>
+                Source
+                <select
+                value={form.source}
+                onChange={(e) =>
+                    update("source", e.target.value as WorkoutSource)
+                }
+                >
+                {SOURCES.map((item) => (
+                    <option key={item.value} value={item.value}>
+                    {item.label}
+                    </option>
+                ))}
+                </select>
+            </label>
+            </div>
+
+            <label>
+            Training phase
+            <select
+                value={form.phaseId}
+                onChange={(e) => update("phaseId", e.target.value)}
+            >
+                <option value="">No phase</option>
+                {(phases.data ?? []).map((phase) => (
+                <option key={phase.id} value={phase.id}>
+                    {phase.name}
+                </option>
+                ))}
+            </select>
+            </label>
+
+            <div className="row">
+            <button type="submit">
+                {editingId !== null ? "Save changes" : "Add session"}
+            </button>
+
+            {editingId !== null && (
+                <button type="button" className="ghost" onClick={resetForm}>
+                Stop editing
+                </button>
+            )}
+            </div>
         </form>
       </Card>
 
