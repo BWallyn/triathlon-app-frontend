@@ -108,7 +108,7 @@ export function ImportCard({ reload, onUnauthorized }: { reload: () => Promise<v
   };
 
   return (
-    <Card title="Import .FIT files" cols={2} tag="Garmin Connect" source={GARMIN}>
+    <Card title="Import .FIT files" cols={2} tag="Garmin Connect" source={GARMIN} className="fit">
       <p className="muted">Export the original from Garmin Connect (activity menu → Export Original). Duplicates are ignored.</p>
       <input ref={input} type="file" accept=".fit" multiple hidden onChange={(e) => upload(e.target.files)} />
       <button onClick={() => input.current?.click()} disabled={busy}>
