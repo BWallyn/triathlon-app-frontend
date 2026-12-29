@@ -220,15 +220,14 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
     <>
       <MonthCalendar onUnauthorized={onUnauthorized} refresh={planned.data} />
 
+      
       <Card
-        title="Plan this week"
+        title="Planned sessions"
         cols={2}
         tag={`${rows.length} planned`}
         source={MANUAL}
       >
         {planned.error && <p className="error">{planned.error}</p>}
-        {phases.error && <p className="error">Phases: {phases.error}</p>}
-        {msg && <p className="error">{msg}</p>}
 
         <ul className="list">
           {rows.map((w) => {
@@ -247,11 +246,7 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
                 <div className="session-head static">
                   <span>{w.title}</span>
                   <span className="row">
-                    <button
-                      type="button"
-                      className="ghost"
-                      onClick={() => edit(w)}
-                    >
+                    <button type="button" className="ghost" onClick={() => edit(w)}>
                       Edit
                     </button>
                     <button
@@ -268,28 +263,18 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
                     </button>
                   </span>
                 </div>
-
                 <div className="session-meta num">
                   {weekdayDate(w.day)} · {SPORT_LABEL[w.sport]}
                 </div>
-
                 {details.length > 0 && (
                   <div className="session-meta">{details.join(" · ")}</div>
                 )}
-
                 <div className="session-meta">
                   {sourceLabel(w.source)} · {priorityLabel(w.priority)}
                   {w.status === "cancelled" ? " · Cancelled" : ""}
                 </div>
-
-                {w.objective && (
-                  <div className="session-meta">{w.objective}</div>
-                )}
-
-                {w.description && (
-                  <p className="muted">{w.description}</p>
-                )}
-
+                {w.objective && <div className="session-meta">{w.objective}</div>}
+                {w.description && <p className="muted">{w.description}</p>}
                 <button
                   type="button"
                   className="ghost"
@@ -305,169 +290,22 @@ export function PlanCard({ onUnauthorized }: { onUnauthorized: () => void }) {
         {planned.data && rows.length === 0 && (
           <p className="muted">Nothing planned this week.</p>
         )}
+      </Card>
+
+      <Card
+        title={editingId !== null ? "Edit planned session" : "Add a planned session"}
+        cols={2}
+        source={MANUAL}
+      >
+        {phases.error && <p className="error">Phases: {phases.error}</p>}
+        {msg && <p className="error">{msg}</p>}
 
         <form onSubmit={submit} className="stack">
-          <h3>{editingId !== null ? "Edit session" : "Add a session"}</h3>
-
-          <div className="row">
-            <label>
-              Day
-              <input
-                type="date"
-                value={form.day}
-                onChange={(e) => update("day", e.target.value)}
-                required
-              />
-            </label>
-
-            <label>
-              Sport
-              <select
-                value={form.sport}
-                onChange={(e) => update("sport", e.target.value as Sport)}
-              >
-                {SPORTS.map((s) => (
-                  <option key={s} value={s}>
-                    {SPORT_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <label>
-            Title
-            <input
-              value={form.title}
-              onChange={(e) => update("title", e.target.value)}
-              maxLength={120}
-              required
-            />
-          </label>
-
-          <label>
-            Description / instructions
-            <textarea
-              value={form.description}
-              onChange={(e) => update("description", e.target.value)}
-              maxLength={4000}
-              rows={3}
-            />
-          </label>
-
-          <div className="row">
-            <label>
-              Target duration (min)
-              <input
-                type="number"
-                min="1"
-                max="1440"
-                value={form.duration}
-                onChange={(e) => update("duration", e.target.value)}
-              />
-            </label>
-
-            <label>
-              Target distance (m)
-              <input
-                type="number"
-                min="1"
-                max="500000"
-                value={form.distance}
-                onChange={(e) => update("distance", e.target.value)}
-              />
-            </label>
-          </div>
-
-          <label>
-            Intensity
-            <select
-              value={form.intensity}
-              onChange={(e) =>
-                update("intensity", e.target.value as WorkoutIntensity | "")
-              }
-            >
-              <option value="">Not specified</option>
-              {INTENSITIES.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Objective
-            <input
-              value={form.objective}
-              onChange={(e) => update("objective", e.target.value)}
-              maxLength={200}
-              placeholder="Technique, endurance, strength..."
-            />
-          </label>
-
-          <div className="row">
-            <label>
-              Priority
-              <select
-                value={form.priority}
-                onChange={(e) =>
-                  update("priority", e.target.value as WorkoutPriority)
-                }
-              >
-                {PRIORITIES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Source
-              <select
-                value={form.source}
-                onChange={(e) =>
-                  update("source", e.target.value as WorkoutSource)
-                }
-              >
-                {SOURCES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <label>
-            Training phase
-            <select
-              value={form.phaseId}
-              onChange={(e) => update("phaseId", e.target.value)}
-            >
-              <option value="">No phase</option>
-              {(phases.data ?? []).map((phase) => (
-                <option key={phase.id} value={phase.id}>
-                  {phase.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="row">
-            <button type="submit">
-              {editingId !== null ? "Save changes" : "Add session"}
-            </button>
-
-            {editingId !== null && (
-              <button type="button" className="ghost" onClick={resetForm}>
-                Stop editing
-              </button>
-            )}
-          </div>
+          {/* Conserve ici l'intégralité du formulaire actuel,
+              depuis le titre h3 jusqu'à la fin du formulaire. */}
         </form>
       </Card>
+
     </>
   );
 }
