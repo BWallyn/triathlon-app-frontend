@@ -5,6 +5,8 @@ import Head from "../components/Head";
 import { useResource } from "../hooks";
 import GarminSync from "../components/GarminSync";
 import WithingsSync from "../components/WithingsSync";
+import type { Activity } from "../api";
+import { ImportCard } from "./Sessions";
 
 type Key = "hr_max" | "hr_rest" | "lthr" | "trimp_b" | "ftp_w";
 
@@ -40,6 +42,8 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
 
   const missing = (data?.missing.hr.length ?? 0) + (data?.missing.power.length ?? 0);
 
+  const activities = useResource<Activity[]>("/activities?limit=60", onUnauthorized);
+
   return (
     <>
       <Head
@@ -62,6 +66,10 @@ export default function SettingsView({ onUnauthorized, onLogout }: { onUnauthori
           </form>
         </Card>
         <GarminSync onUnauthorized={onUnauthorized} />
+        <ImportCard
+            reload={activities.reload}
+            onUnauthorized={onUnauthorized}
+        />
         <WithingsSync onUnauthorized={onUnauthorized} />
         <Card title="Account" cols={2} source="This browser">
           <p className="muted">The access token is stored in this browser.</p>
