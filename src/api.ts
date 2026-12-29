@@ -36,6 +36,19 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export type Sport = "swim" | "bike" | "run" | "other";
 
+export type WorkoutIntensity =
+  | "recovery"
+  | "easy"
+  | "endurance"
+  | "tempo"
+  | "threshold"
+  | "interval"
+  | "race";
+
+export type WorkoutPriority = "key" | "normal" | "optional";
+export type WorkoutSource = "coach" | "club" | "personal";
+export type WorkoutStatus = "planned" | "cancelled";
+
 export interface Activity {
   id: number;
   start_time: string;
@@ -116,12 +129,27 @@ export interface Phase {
   notes: string | null;
 }
 
+
 export interface PlannedWorkout {
   id: number;
-  day: string; // YYYY-MM-DD
+  day: string;
   sport: Sport;
   title: string;
+
+  description: string | null;
+  target_duration_min: number | null;
+  target_distance_m: number | null;
+
+  intensity: WorkoutIntensity | null;
+  objective: string | null;
+
+  priority: WorkoutPriority;
+  source: WorkoutSource;
+  status: WorkoutStatus;
+
+  phase_id: number | null;
 }
+
 
 export interface Readiness {
   day: string;
