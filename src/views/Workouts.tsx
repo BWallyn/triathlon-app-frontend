@@ -176,7 +176,7 @@ export default function Workouts({ onUnauthorized, goSettings }: { onUnauthorize
 
         <PlanCard onUnauthorized={onUnauthorized} />
 
-        <WorkoutMatchPanel onUnauthorized={onUnauthorized} />
+        <WorkoutMatchPanel onUnauthorized={onUnauthorized} onChanged={acts.reload} />
 
         <SessionList data={acts.data} error={null} reload={() => void acts.reload()} recent={recent} />
       </div>
