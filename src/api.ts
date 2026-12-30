@@ -182,3 +182,66 @@ export interface GarminStatus {
   key_expires_on: string | null;
   key_days_left: number | null;
 }
+
+export interface MatchAuditWorkout {
+  id: number;
+  day: string;
+  sport: Sport;
+  title: string;
+  status: WorkoutStatus;
+  target_duration_min: number | null;
+  target_distance_m: number | null;
+  intensity: WorkoutIntensity | null;
+  priority: WorkoutPriority;
+  source: WorkoutSource;
+}
+
+export interface MatchAuditActivity {
+  id: number;
+  start_time: string;
+  day: string;
+  sport: Sport;
+  duration_s: number;
+  distance_m: number | null;
+  indoor: boolean;
+}
+
+export interface WorkoutMatchAudit {
+  period: {
+    from_day: string;
+    to_day: string;
+  };
+  summary: {
+    unmatched_activities: number;
+    past_workouts_without_activity: number;
+    cancelled_workouts: number;
+  };
+  unmatched_activities: MatchAuditActivity[];
+  past_workouts_without_activity: MatchAuditWorkout[];
+  cancelled_workouts: MatchAuditWorkout[];
+}
+
+export interface WorkoutMatchComparison {
+  match_id: number;
+  method: "automatic" | "manual";
+  confidence: number | null;
+  planned_workout: MatchAuditWorkout;
+  activity: MatchAuditActivity;
+  comparison: {
+    duration: {
+      target_s: number | null;
+      actual_s: number;
+      delta_s: number | null;
+      delta_pct: number | null;
+    };
+    distance: {
+      target_m: number | null;
+      actual_m: number | null;
+      delta_m: number | null;
+      delta_pct: number | null;
+    };
+    sport_matches: boolean;
+    day_matches: boolean;
+    intensity: WorkoutIntensity | null;
+  };
+}
