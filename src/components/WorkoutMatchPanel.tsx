@@ -41,8 +41,10 @@ const day = (iso: string) => {
 
 export default function WorkoutMatchPanel({
   onUnauthorized,
+  onChanged,
 }: {
   onUnauthorized: () => void;
+  onChanged: () => Promise<void>;
 }) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
@@ -80,7 +82,13 @@ export default function WorkoutMatchPanel({
   const action = async (path: string, method: string, body?: unknown) => {
     setBusy(true);
     try {
-      await api(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+      await api(path, {
+        method,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+
+      await reload();
+      await onChanged();
       await reload();
     } catch (e) {
       if ((e as { status?: number }).status === 401) onUnauthorized();
