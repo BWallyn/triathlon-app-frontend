@@ -270,7 +270,7 @@ export default function TrainingTests({
     sets.find((item) => item.test_id === testId);
 
   return (
-    <div className="grid">
+    <>
       <Card
         title="Performance tests"
         cols={2}
@@ -463,7 +463,7 @@ export default function TrainingTests({
       </Card>
 
       <Card
-        title="Zone set history"
+        title="Zone test history"
         cols={2}
         tag={`${sets.length} versions`}
         source="Versioned training zones"
@@ -559,6 +559,6 @@ export default function TrainingTests({
           </form>
         </Card>
       )}
-    </div>
+    </>
   );
 }
