@@ -110,6 +110,28 @@ function parseDirectValue(value: string, isPace: boolean): number {
   return Number(trimmed.replace(",", "."));
 }
 
+function formatPace(secondsPerKm: number): string {
+  const roundedSeconds = Math.round(secondsPerKm);
+  return `${Math.floor(roundedSeconds / 60)}:${String(
+    roundedSeconds % 60,
+  ).padStart(2, "0")}`;
+}
+
+function paceToSpeed(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const match = trimmed.match(/^(\d+):([0-5]\d)$/);
+  if (!match) return Number.NaN;
+
+  const secondsPerKm = Number(match[1]) * 60 + Number(match[2]);
+  return secondsPerKm > 0 ? 3600 / secondsPerKm : Number.NaN;
+}
+
+function speedToPaceInput(speed: number | null): string {
+  return speed === null ? "" : formatPace(3600 / speed);
+}
+
 function formatValue(value: number | null, unit: string): string {
   if (value === null) return "Open";
 
@@ -126,6 +148,20 @@ function formatValue(value: number | null, unit: string): string {
 }
 
 function formatRange(zone: TrainingZone): string {
+  if (zone.unit === "km/h") {
+    const lowerPace =
+      zone.lower_bound === null
+        ? "Open"
+        : `${formatPace(3600 / zone.lower_bound)} min/km`;
+    const upperPace =
+      zone.upper_bound === null
+        ? "Open"
+        : `${formatPace(3600 / zone.upper_bound)} min/km`;
+    if (zone.lower_bound === null) return `Slower than ${upperPace}`;
+    if (zone.upper_bound === null) return `Faster than ${lowerPace}`;
+    return `${upperPace} – ${lowerPace}`;
+  }
+
   const lower = formatValue(zone.lower_bound, zone.unit);
   const upper = formatValue(zone.upper_bound, zone.unit);
 
@@ -358,8 +394,16 @@ export default function TrainingTests({
 
   const openOverride = (setId: number, zone: TrainingZone) => {
     setOverrideTarget({ setId, zone });
-    setOverrideLower(zone.lower_bound?.toString() ?? "");
-    setOverrideUpper(zone.upper_bound?.toString() ?? "");
+    setOverrideLower(
+      zone.unit === "km/h"
+        ? speedToPaceInput(zone.lower_bound)
+        : zone.lower_bound?.toString() ?? "",
+    );
+    setOverrideUpper(
+      zone.unit === "km/h"
+        ? speedToPaceInput(zone.upper_bound)
+        : zone.upper_bound?.toString() ?? "",
+    );
     setOverrideReason(zone.override_reason ?? "");
   };
 
@@ -368,11 +412,17 @@ export default function TrainingTests({
 
     if (!overrideTarget) return;
 
-    const lower =
-      overrideLower.trim() === "" ? null : Number(overrideLower);
-
-    const upper =
-      overrideUpper.trim() === "" ? null : Number(overrideUpper);
+    const isPace = overrideTarget.zone.unit === "km/h";
+    const lower = isPace
+      ? paceToSpeed(overrideLower)
+      : overrideLower.trim() === ""
+        ? null
+        : Number(overrideLower);
+    const upper = isPace
+      ? paceToSpeed(overrideUpper)
+      : overrideUpper.trim() === ""
+        ? null
+        : Number(overrideUpper);
 
     if (
       (lower !== null && !Number.isFinite(lower)) ||
@@ -380,7 +430,9 @@ export default function TrainingTests({
       (lower !== null && upper !== null && lower > upper)
     ) {
       setError(
-        "Enter valid zone boundaries. The lower value cannot exceed the upper value.",
+        isPace
+          ? "Enter valid pace boundaries. The slower pace must be higher than the faster pace."
+          : "Enter valid zone boundaries. The lower value cannot exceed the upper value.",
       );
       return;
     }
@@ -766,10 +818,14 @@ export default function TrainingTests({
             </p>
 
             <label>
-              Lower boundary ({overrideTarget.zone.unit})
+              {overrideTarget.zone.unit === "km/h"
+                ? "Slower pace boundary (min/km)"
+                : `Lower boundary (${overrideTarget.zone.unit})`}
               <input
-                type="number"
-                step="any"
+                type={overrideTarget.zone.unit === "km/h" ? "text" : "number"}
+                inputMode={overrideTarget.zone.unit === "km/h" ? "numeric" : "decimal"}
+                placeholder={overrideTarget.zone.unit === "km/h" ? "5:00" : undefined}
+                step={overrideTarget.zone.unit === "km/h" ? undefined : "any"}
                 value={overrideLower}
                 onChange={(event) =>
                   setOverrideLower(event.target.value)
@@ -778,10 +834,14 @@ export default function TrainingTests({
             </label>
 
             <label>
-              Upper boundary ({overrideTarget.zone.unit})
+              {overrideTarget.zone.unit === "km/h"
+                ? "Faster pace boundary (min/km)"
+                : `Upper boundary (${overrideTarget.zone.unit})`}
               <input
-                type="number"
-                step="any"
+                type={overrideTarget.zone.unit === "km/h" ? "text" : "number"}
+                inputMode={overrideTarget.zone.unit === "km/h" ? "numeric" : "decimal"}
+                placeholder={overrideTarget.zone.unit === "km/h" ? "4:00" : undefined}
+                step={overrideTarget.zone.unit === "km/h" ? undefined : "any"}
                 value={overrideUpper}
                 onChange={(event) =>
                   setOverrideUpper(event.target.value)
