@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   api,
   type PerformanceTest,
@@ -28,7 +28,13 @@ const TEST_OPTIONS: {
     label: "Running threshold HR",
     sport: "Run",
     protocol: "30-minute field test",
-    fields: [{ key: "avg_hr_last_20", label: "Average HR during final 20 min", unit: "bpm" }],
+    fields: [
+      {
+        key: "avg_hr_last_20",
+        label: "Average HR during final 20 min",
+        unit: "bpm",
+      },
+    ],
   },
   {
     value: "bike_ftp",
@@ -56,15 +62,66 @@ const TYPE_LABEL: Record<PerformanceTestType, string> = {
   swim_css: "Swimming CSS",
 };
 
+const DIRECT_FIELDS: Record<
+  PerformanceTestType,
+  {
+    label: string;
+    unit: string;
+    placeholder: string;
+    isPace?: boolean;
+  }
+> = {
+  run_vma: {
+    label: "VMA",
+    unit: "km/h",
+    placeholder: "20.5",
+  },
+  run_lthr: {
+    label: "Threshold heart rate",
+    unit: "bpm",
+    placeholder: "167",
+  },
+  bike_ftp: {
+    label: "FTP",
+    unit: "W",
+    placeholder: "250",
+  },
+  swim_css: {
+    label: "CSS pace",
+    unit: "min:sec / 100 m",
+    placeholder: "1:34",
+    isPace: true,
+  },
+};
+
+function parseDirectValue(value: string, isPace: boolean): number {
+  const trimmed = value.trim();
+
+  if (isPace) {
+    const match = trimmed.match(/^(\d+):([0-5]\d)$/);
+
+    if (!match) {
+      return Number.NaN;
+    }
+
+    return Number(match[1]) * 60 + Number(match[2]);
+  }
+
+  return Number(trimmed.replace(",", "."));
+}
+
 function formatValue(value: number | null, unit: string): string {
   if (value === null) return "Open";
+
   if (unit === "s/100m") {
     const seconds = Math.round(value);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} /100 m`;
   }
+
   if (unit === "km/h") return `${value.toFixed(1)} km/h`;
   if (unit === "bpm") return `${Math.round(value)} bpm`;
   if (unit === "W") return `${Math.round(value)} W`;
+
   return `${value.toFixed(1)} ${unit}`;
 }
 
@@ -97,23 +154,38 @@ export default function TrainingTests({
   const [tests, setTests] = useState<PerformanceTest[]>([]);
   const [sets, setSets] = useState<TrainingZoneSet[]>([]);
   const [activeSets, setActiveSets] = useState<TrainingZoneSet[]>([]);
-  const [testType, setTestType] = useState<PerformanceTestType>("run_vma");
+
+  const [testType, setTestType] =
+    useState<PerformanceTestType>("run_vma");
+  const [entryMode, setEntryMode] =
+    useState<"direct" | "protocol">("direct");
+
   const [testDate, setTestDate] = useState(localDate());
-  const [source, setSource] = useState<"coach" | "club" | "personal">("personal");
+  const [source, setSource] =
+    useState<"coach" | "club" | "personal">("personal");
+
   const [rawValues, setRawValues] = useState<Record<string, string>>({});
+  const [directValue, setDirectValue] = useState("");
   const [notes, setNotes] = useState("");
+
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
   const [overrideTarget, setOverrideTarget] = useState<{
     setId: number;
     zone: TrainingZone;
   } | null>(null);
+
   const [overrideLower, setOverrideLower] = useState("");
   const [overrideUpper, setOverrideUpper] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
 
-  const selectedOption = TEST_OPTIONS.find((item) => item.value === testType)!;
+  const selectedOption = TEST_OPTIONS.find(
+    (item) => item.value === testType,
+  )!;
+
+  const directField = DIRECT_FIELDS[testType];
 
   const reload = useCallback(async () => {
     try {
@@ -128,8 +200,15 @@ export default function TrainingTests({
       setActiveSets(activeData);
       setError(null);
     } catch (err) {
-      if ((err as { status?: number }).status === 401) onUnauthorized();
-      setError(err instanceof Error ? err.message : "Unable to load training tests.");
+      if ((err as { status?: number }).status === 401) {
+        onUnauthorized();
+      }
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load training tests.",
+      );
     }
   }, [onUnauthorized]);
 
@@ -140,7 +219,7 @@ export default function TrainingTests({
   const runAction = async (
     action: () => Promise<unknown>,
     successMessage: string,
-  ) => {
+  ): Promise<boolean> => {
     setBusy(true);
     setError(null);
     setMessage(null);
@@ -148,64 +227,114 @@ export default function TrainingTests({
     try {
       await action();
       await reload();
+
       setMessage(successMessage);
+      return true;
     } catch (err) {
-      if ((err as { status?: number }).status === 401) onUnauthorized();
-      setError(err instanceof Error ? err.message : "Action failed.");
+      if ((err as { status?: number }).status === 401) {
+        onUnauthorized();
+      }
+
+      setError(
+        err instanceof Error ? err.message : "Action failed.",
+      );
+
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
-  const createTest = async (event: React.FormEvent) => {
+  const createTest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const rawResults = Object.fromEntries(
-      selectedOption.fields.map((field) => [
-        field.key,
-        Number(rawValues[field.key]),
-      ]),
-    );
+    const protocol =
+      testType === "run_vma"
+        ? "6_min"
+        : testType === "run_lthr"
+          ? "30_min"
+          : testType === "bike_ftp"
+            ? "20_min"
+            : "400_200";
 
-    if (
-      Object.values(rawResults).some(
-        (value) => !Number.isFinite(value) || value <= 0,
-      )
-    ) {
-      setError("Enter a valid positive value for every test result.");
-      return;
+    const basePayload = {
+      test_type: testType,
+      protocol,
+      test_date: testDate,
+      source,
+      notes: notes.trim() || null,
+    };
+
+    let payload: Record<string, unknown>;
+
+    if (entryMode === "direct") {
+      const value = parseDirectValue(
+        directValue,
+        Boolean(directField.isPace),
+      );
+
+      if (!Number.isFinite(value) || value <= 0) {
+        setError(
+          directField.isPace
+            ? "Enter a valid pace in min:sec format, for example 1:34."
+            : "Enter a valid positive test result.",
+        );
+        return;
+      }
+
+      payload = {
+        ...basePayload,
+        reference_value: value,
+        reference_unit:
+          testType === "swim_css" ? "s/100m" : directField.unit,
+      };
+    } else {
+      const rawResults = Object.fromEntries(
+        selectedOption.fields.map((field) => [
+          field.key,
+          Number(rawValues[field.key]),
+        ]),
+      );
+
+      if (
+        Object.values(rawResults).some(
+          (value) => !Number.isFinite(value) || value <= 0,
+        )
+      ) {
+        setError(
+          "Enter a valid positive value for every test result.",
+        );
+        return;
+      }
+
+      payload = {
+        ...basePayload,
+        raw_results: rawResults,
+      };
     }
 
-    await runAction(
+    const succeeded = await runAction(
       () =>
         api<PerformanceTest>("/performance-tests", {
           method: "POST",
-          body: JSON.stringify({
-            test_type: testType,
-            protocol:
-              testType === "run_vma"
-                ? "6_min"
-                : testType === "run_lthr"
-                  ? "30_min"
-                  : testType === "bike_ftp"
-                    ? "20_min"
-                    : "400_200",
-            test_date: testDate,
-            source,
-            raw_results: rawResults,
-            notes: notes.trim() || null,
-          }),
+          body: JSON.stringify(payload),
         }),
       "Performance test saved. It still needs validation.",
     );
 
-    setRawValues({});
-    setNotes("");
+    if (succeeded) {
+      setRawValues({});
+      setDirectValue("");
+      setNotes("");
+    }
   };
 
   const validateTest = (testId: number) =>
     runAction(
-      () => api(`/performance-tests/${testId}/validate`, { method: "POST" }),
+      () =>
+        api(`/performance-tests/${testId}/validate`, {
+          method: "POST",
+        }),
       "Test validated.",
     );
 
@@ -220,7 +349,10 @@ export default function TrainingTests({
 
   const activateSet = (setId: number) =>
     runAction(
-      () => api(`/training-zones/sets/${setId}/activate`, { method: "POST" }),
+      () =>
+        api(`/training-zones/sets/${setId}/activate`, {
+          method: "POST",
+        }),
       "Training zones activated.",
     );
 
@@ -231,23 +363,29 @@ export default function TrainingTests({
     setOverrideReason(zone.override_reason ?? "");
   };
 
-  const saveOverride = async (event: React.FormEvent) => {
+  const saveOverride = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     if (!overrideTarget) return;
 
-    const lower = overrideLower.trim() === "" ? null : Number(overrideLower);
-    const upper = overrideUpper.trim() === "" ? null : Number(overrideUpper);
+    const lower =
+      overrideLower.trim() === "" ? null : Number(overrideLower);
+
+    const upper =
+      overrideUpper.trim() === "" ? null : Number(overrideUpper);
 
     if (
       (lower !== null && !Number.isFinite(lower)) ||
       (upper !== null && !Number.isFinite(upper)) ||
       (lower !== null && upper !== null && lower > upper)
     ) {
-      setError("Enter valid zone boundaries. The lower value cannot exceed the upper value.");
+      setError(
+        "Enter valid zone boundaries. The lower value cannot exceed the upper value.",
+      );
       return;
     }
 
-    await runAction(
+    const succeeded = await runAction(
       () =>
         api(
           `/training-zones/sets/${overrideTarget.setId}/zones/${overrideTarget.zone.code}`,
@@ -263,7 +401,9 @@ export default function TrainingTests({
       "Manual zone adjustment saved.",
     );
 
-    setOverrideTarget(null);
+    if (succeeded) {
+      setOverrideTarget(null);
+    }
   };
 
   const setForTest = (testId: number) =>
@@ -282,8 +422,12 @@ export default function TrainingTests({
             <select
               value={testType}
               onChange={(event) => {
-                setTestType(event.target.value as PerformanceTestType);
+                setTestType(
+                  event.target.value as PerformanceTestType,
+                );
                 setRawValues({});
+                setDirectValue("");
+                setError(null);
               }}
             >
               {TEST_OPTIONS.map((option) => (
@@ -297,6 +441,26 @@ export default function TrainingTests({
           <p className="hint">
             {selectedOption.sport} · {selectedOption.protocol}
           </p>
+
+          <label>
+            Result entry mode
+            <select
+              value={entryMode}
+              onChange={(event) => {
+                setEntryMode(
+                  event.target.value as "direct" | "protocol",
+                );
+                setError(null);
+              }}
+            >
+              <option value="direct">
+                Enter final result directly
+              </option>
+              <option value="protocol">
+                Enter protocol measurements
+              </option>
+            </select>
+          </label>
 
           <label>
             Test date
@@ -313,7 +477,9 @@ export default function TrainingTests({
             <select
               value={source}
               onChange={(event) =>
-                setSource(event.target.value as typeof source)
+                setSource(
+                  event.target.value as typeof source,
+                )
               }
             >
               <option value="personal">Personal</option>
@@ -322,24 +488,49 @@ export default function TrainingTests({
             </select>
           </label>
 
-          {selectedOption.fields.map((field) => (
-            <label key={field.key}>
-              {field.label} ({field.unit})
+          {entryMode === "direct" ? (
+            <label>
+              {directField.label} ({directField.unit})
               <input
-                type="number"
-                min="0.01"
-                step="any"
+                type={directField.isPace ? "text" : "number"}
+                inputMode={
+                  directField.isPace ? "text" : "decimal"
+                }
+                min={directField.isPace ? undefined : "0.01"}
+                step={directField.isPace ? undefined : "any"}
+                placeholder={directField.placeholder}
                 required
-                value={rawValues[field.key] ?? ""}
+                value={directValue}
                 onChange={(event) =>
-                  setRawValues((current) => ({
-                    ...current,
-                    [field.key]: event.target.value,
-                  }))
+                  setDirectValue(event.target.value)
                 }
               />
+              {testType === "swim_css" && (
+                <span className="hint">
+                  Enter a pace such as 1:34 per 100 m.
+                </span>
+              )}
             </label>
-          ))}
+          ) : (
+            selectedOption.fields.map((field) => (
+              <label key={field.key}>
+                {field.label} ({field.unit})
+                <input
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  required
+                  value={rawValues[field.key] ?? ""}
+                  onChange={(event) =>
+                    setRawValues((current) => ({
+                      ...current,
+                      [field.key]: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+            ))
+          )}
 
           <label>
             Notes
@@ -365,32 +556,50 @@ export default function TrainingTests({
       >
         {activeSets.length === 0 && (
           <p className="muted">
-            No active zones yet. Validate a test, generate its zones and activate the set.
+            No active zones yet. Validate a test, generate its zones
+            and activate the set.
           </p>
         )}
 
         {activeSets.map((zoneSet) => (
           <section className="session" key={zoneSet.id}>
             <h4>{TYPE_LABEL[zoneSet.test_type]}</h4>
+
             <p className="muted">
-              Reference: {formatValue(zoneSet.reference_value, zoneSet.reference_unit)}
+              Reference:{" "}
+              {formatValue(
+                zoneSet.reference_value,
+                zoneSet.reference_unit,
+              )}
               {" · "}
               Method: {zoneSet.calculation_method}
             </p>
+
             <ul className="list">
               {zoneSet.zones.map((zone) => (
                 <li key={zone.id}>
                   <b>{zone.code}</b> · {zone.name}
-                  <div className="session-meta num">{formatRange(zone)}</div>
-                  <div className="session-meta">
-                    {zone.origin === "manual" ? "Manual adjustment" : "Calculated"}
-                    {zone.override_reason ? ` · ${zone.override_reason}` : ""}
+
+                  <div className="session-meta num">
+                    {formatRange(zone)}
                   </div>
+
+                  <div className="session-meta">
+                    {zone.origin === "manual"
+                      ? "Manual adjustment"
+                      : "Calculated"}
+                    {zone.override_reason
+                      ? ` · ${zone.override_reason}`
+                      : ""}
+                  </div>
+
                   <button
                     className="ghost"
                     type="button"
                     disabled={busy}
-                    onClick={() => openOverride(zoneSet.id, zone)}
+                    onClick={() =>
+                      openOverride(zoneSet.id, zone)
+                    }
                   >
                     Adjust zone
                   </button>
@@ -408,7 +617,9 @@ export default function TrainingTests({
         source="Performance tests API"
       >
         {tests.length === 0 && (
-          <p className="muted">No performance tests recorded yet.</p>
+          <p className="muted">
+            No performance tests recorded yet.
+          </p>
         )}
 
         <ul className="list">
@@ -418,22 +629,41 @@ export default function TrainingTests({
             return (
               <li className="session" key={test.id}>
                 <b>{TYPE_LABEL[test.test_type]}</b>
+
                 <div className="session-meta">
                   {test.test_date} · {test.source}
                 </div>
-                <div className="session-meta num">
-                  {formatValue(test.reference_value, test.reference_unit)}
-                </div>
+
                 <div className="session-meta">
-                  {test.is_validated ? "Validated" : "Awaiting validation"}
+                  {test.entry_mode === "direct"
+                    ? "Direct reference entry"
+                    : "Protocol measurements"}
                 </div>
-                {test.notes && <p className="muted">{test.notes}</p>}
+
+                <div className="session-meta num">
+                  {formatValue(
+                    test.reference_value,
+                    test.reference_unit,
+                  )}
+                </div>
+
+                <div className="session-meta">
+                  {test.is_validated
+                    ? "Validated"
+                    : "Awaiting validation"}
+                </div>
+
+                {test.notes && (
+                  <p className="muted">{test.notes}</p>
+                )}
 
                 {!test.is_validated && (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void validateTest(test.id)}
+                    onClick={() =>
+                      void validateTest(test.id)
+                    }
                   >
                     Validate test
                   </button>
@@ -443,7 +673,9 @@ export default function TrainingTests({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void generateZones(test.id)}
+                    onClick={() =>
+                      void generateZones(test.id)
+                    }
                   >
                     Generate zones
                   </button>
@@ -469,28 +701,42 @@ export default function TrainingTests({
         source="Versioned training zones"
       >
         {sets.length === 0 && (
-          <p className="muted">No zone sets generated yet.</p>
+          <p className="muted">
+            No zone sets generated yet.
+          </p>
         )}
 
         {sets.map((zoneSet) => (
           <section className="session" key={zoneSet.id}>
             <b>{TYPE_LABEL[zoneSet.test_type]}</b>
+
             <div className="session-meta">
-              Test #{zoneSet.test_id} · {zoneSet.created_at.slice(0, 10)}
+              Test #{zoneSet.test_id} ·{" "}
+              {zoneSet.created_at.slice(0, 10)}
             </div>
+
             <div className="session-meta num">
-              {formatValue(zoneSet.reference_value, zoneSet.reference_unit)}
+              {formatValue(
+                zoneSet.reference_value,
+                zoneSet.reference_unit,
+              )}
               {" · "}
               Version {zoneSet.calculation_version}
             </div>
-            <p className="muted">{zoneSet.calculation_method}</p>
+
+            <p className="muted">
+              {zoneSet.calculation_method}
+            </p>
+
             {zoneSet.is_active ? (
               <span className="tag ok">Active</span>
             ) : (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void activateSet(zoneSet.id)}
+                onClick={() =>
+                  void activateSet(zoneSet.id)
+                }
               >
                 Activate this set
               </button>
@@ -503,51 +749,73 @@ export default function TrainingTests({
       {message && <p className="muted">{message}</p>}
 
       {overrideTarget && (
-        <Card title={`Adjust ${overrideTarget.zone.code}`} source="Manual zone override">
+        <Card
+          title={`Adjust ${overrideTarget.zone.code}`}
+          source="Manual zone override"
+        >
           <form onSubmit={saveOverride}>
             <p className="muted">
               Original calculated boundaries:{" "}
               {formatRange({
                 ...overrideTarget.zone,
-                lower_bound: overrideTarget.zone.calculated_lower_bound,
-                upper_bound: overrideTarget.zone.calculated_upper_bound,
+                lower_bound:
+                  overrideTarget.zone.calculated_lower_bound,
+                upper_bound:
+                  overrideTarget.zone.calculated_upper_bound,
               })}
             </p>
+
             <label>
               Lower boundary ({overrideTarget.zone.unit})
               <input
                 type="number"
                 step="any"
                 value={overrideLower}
-                onChange={(event) => setOverrideLower(event.target.value)}
+                onChange={(event) =>
+                  setOverrideLower(event.target.value)
+                }
               />
             </label>
+
             <label>
               Upper boundary ({overrideTarget.zone.unit})
               <input
                 type="number"
                 step="any"
                 value={overrideUpper}
-                onChange={(event) => setOverrideUpper(event.target.value)}
+                onChange={(event) =>
+                  setOverrideUpper(event.target.value)
+                }
               />
             </label>
+
             <p className="hint">
               Leave a boundary empty for an open-ended zone.
             </p>
+
             <label>
               Reason for adjustment
               <textarea
                 value={overrideReason}
-                onChange={(event) => setOverrideReason(event.target.value)}
+                onChange={(event) =>
+                  setOverrideReason(event.target.value)
+                }
                 minLength={3}
                 maxLength={1000}
                 required
               />
             </label>
+
             <div className="row">
-              <button type="submit" disabled={busy || overrideReason.trim().length < 3}>
+              <button
+                type="submit"
+                disabled={
+                  busy || overrideReason.trim().length < 3
+                }
+              >
                 Save adjustment
               </button>
+
               <button
                 className="ghost"
                 type="button"
