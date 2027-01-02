@@ -245,3 +245,56 @@ export interface WorkoutMatchComparison {
     intensity: WorkoutIntensity | null;
   };
 }
+
+export type PerformanceTestType =
+  | "run_vma"
+  | "run_lthr"
+  | "bike_ftp"
+  | "swim_css";
+
+export type PerformanceTestSource = "coach" | "club" | "personal";
+
+export interface PerformanceTest {
+  id: number;
+  sport: "run" | "bike" | "swim";
+  test_type: PerformanceTestType;
+  protocol: "6_min" | "30_min" | "20_min" | "400_200";
+  test_date: string;
+  source: PerformanceTestSource;
+  raw_results: Record<string, number>;
+  reference_value: number;
+  reference_unit: string;
+  notes: string | null;
+  is_validated: boolean;
+  validated_at: string | null;
+  created_at: string | null;
+}
+
+export interface TrainingZone {
+  id: number;
+  code: string;
+  name: string;
+  sort_order: number;
+  lower_bound: number | null;
+  upper_bound: number | null;
+  unit: string;
+  calculated_lower_bound: number | null;
+  calculated_upper_bound: number | null;
+  origin: "calculated" | "manual";
+  override_reason: string | null;
+}
+
+export interface TrainingZoneSet {
+  id: number;
+  test_id: number;
+  test_type: PerformanceTestType;
+  reference_value: number;
+  reference_unit: string;
+  calculation_method: string;
+  calculation_version: string;
+  is_active: boolean;
+  created_at: string;
+  activated_at: string | null;
+  zones: TrainingZone[];
+}
+
