@@ -262,6 +262,7 @@ export interface PerformanceTest {
   test_date: string;
   source: PerformanceTestSource;
   raw_results: Record<string, number>;
+  entry_mode: "direct" | "protocol";
   reference_value: number;
   reference_unit: string;
   notes: string | null;
